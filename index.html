@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lords Mobile — Guild War Room</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold text-amber-400 tracking-wide">⚔️ LORDS MOBILE — GUILD WAR ROOM</h1>
+        <p class="text-xs text-slate-400">2-of-3 Rule: Hunting ≥ 50 L2 • GF ≥ 4,000 • War = YES (Admin Only)</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <select id="weekSelect" class="bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-sm"></select>
+        <span id="roleBadge" class="hidden text-xs font-semibold px-2.5 py-1 rounded bg-slate-800"></span>
+        <button id="loginBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-1.5 rounded text-sm">
+          Sign in with Google
+        </button>
+        <button id="logoutBtn" class="hidden bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded text-sm">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 flex-1 w-full">
+    <!-- Auth Notice -->
+    <div id="authBanner" class="bg-slate-900 border border-slate-800 rounded-lg p-6 text-center">
+      <p class="text-slate-300 mb-2">Sign in with Google to view guild standings, submit Hunting/GF proof, or access Owner controls.</p>
+      <p class="text-xs text-slate-500">Weekly Cycle: Day 1–7 Counting • Day 8 Final Compliance Report</p>
+    </div>
+
+    <!-- App Dashboard (Hidden until signed in) -->
+    <div id="appContent" class="hidden space-y-6">
+
+      <!-- Top 5 Rankings -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-lg p-4">
+          <h2 class="text-sm font-bold text-amber-400 uppercase mb-3">🏆 Top 5 Hunting (L2 Monsters)</h2>
+          <ol id="topHunting" class="space-y-1.5 text-sm"></ol>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-lg p-4">
+          <h2 class="text-sm font-bold text-amber-400 uppercase mb-3">🏆 Top 5 Guild Fest (GF Points)</h2>
+          <ol id="topGF" class="space-y-1.5 text-sm"></ol>
+        </div>
+      </div>
+
+      <!-- Member Submission Card -->
+      <section class="bg-slate-900 border border-slate-800 rounded-lg p-4">
+        <h2 class="text-base font-bold text-slate-100 mb-3">📥 Log Weekly Progress & Upload FDG / Hunting Proof</h2>
+        <form id="memberForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">In-Game Name (IGN)</label>
+            <input id="ignInput" required placeholder="Exact IGN" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Level 2 Hunts (Min 50)</label>
+            <input id="huntInput" type="number" min="0" required value="0" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">GF Points (Min 4,000)</label>
+            <input id="gfInput" type="number" min="0" required value="0" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">FDG Photo/Video (&lt;15MB)</label>
+            <input id="proofFile" type="file" accept="image/*,video/*" class="w-full text-xs text-slate-300 file:bg-slate-800 file:border-0 file:px-2.5 file:py-1.5 file:rounded file:text-slate-200" />
+          </div>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 font-semibold py-2 px-4 rounded text-sm">
+            Save My Entry
+          </button>
+        </form>
+      </section>
+
+      <!-- OWNER / ADMIN ONLY PANEL -->
+      <section id="adminPanel" class="hidden bg-slate-900 border-2 border-amber-500/50 rounded-lg p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-amber-400">👑 Owner Controls (thesamudraflows@gmail.com)</h2>
+            <p class="text-xs text-slate-400">Bulk upload weekly Hunting Excel & War Notepad (.txt), toggle War YES/NO, and export Day 8 Final Report.</p>
+          </div>
+          <button id="exportDay8Btn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded text-sm">
+            📊 Download Day 8 Final Report (CSV)
+          </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-950/60 border border-slate-800 rounded p-3">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">1. Upload Hunting Excel (.xlsx / .csv)</label>
+            <p class="text-[11px] text-slate-400 mb-2">Columns expected: <code>IGN</code> (or <code>Name</code>) and <code>L2</code> (or <code>Hunting</code>)</p>
+            <input id="excelUpload" type="file" accept=".xlsx,.xls,.csv" class="text-xs text-slate-300" />
+          </div>
+          <div class="bg-slate-950/60 border border-slate-800 rounded p-3">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">2. Upload War Notepad Report (.txt)</label>
+            <p class="text-[11px] text-slate-400 mb-2">Format per line: <code>PlayerName - YES</code> or <code>PlayerName - NO</code></p>
+            <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Full Guild Roster & Day 8 Compliance Table -->
+      <section class="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-base font-bold">📋 Weekly Standings & Day 8 Compliance (2-of-3 Rule)</h2>
+          <div id="summaryCounts" class="text-xs text-slate-300 flex gap-3"></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950 text-slate-400 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3">IGN</th>
+                <th class="px-4 py-3">Hunting (≥50)</th>
+                <th class="px-4 py-3">GF Pts (≥4,000)</th>
+                <th class="px-4 py-3">War (Admin)</th>
+                <th class="px-4 py-3">Passed</th>
+                <th class="px-4 py-3">Day 8 Status</th>
+                <th class="px-4 py-3">Proof</th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-4 border-t border-slate-900">
+    Lords Mobile Guild War Room • <button onclick="alert('Privacy Policy: Google Sign-In is used solely to verify your guild member identity. Data is never shared outside the guild.')" class="underline hover:text-slate-300">Privacy Policy</button>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://cmkoshtyhojernsrtpqu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_TQAJRhAlMewBq04IpfbKUg_ZQGdlSQl";
+    const ADMIN_EMAIL = "thesamudraflows@gmail.com";
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentUser = null;
+    let isAdmin = false;
+    let records = [];
+
+    // Populate week selector (Day 1-7 cycles)
+    const weekSelect = document.getElementById("weekSelect");
+    const currentWeek = "2026-W49";
+    ["2026-W48", "2026-W49", "2026-W50", "2026-W51"].forEach(w => {
+      const opt = document.createElement("option");
+      opt.value = w;
+      opt.textContent = `Cycle: ${w} (Day 1–7)`;
+      if (w === currentWeek) opt.selected = true;
+      weekSelect.appendChild(opt);
+    });
+
+    // Auth Listeners
+    document.getElementById("loginBtn").onclick = () =>
+      sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
+
+    document.getElementById("logoutBtn").onclick = () => sb.auth.signOut();
+    weekSelect.onchange = () => loadRecords();
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      isAdmin = currentUser?.email?.toLowerCase() === ADMIN_EMAIL;
+      updateUIAuth();
+      if (currentUser) loadRecords();
+    });
+
+    function updateUIAuth() {
+      const loggedIn = !!currentUser;
+      document.getElementById("loginBtn").classList.toggle("hidden", loggedIn);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !loggedIn);
+      document.getElementById("authBanner").classList.toggle("hidden", loggedIn);
+      document.getElementById("appContent").classList.toggle("hidden", !loggedIn);
+      document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
+
+      const badge = document.getElementById("roleBadge");
+      badge.classList.toggle("hidden", !loggedIn);
+      if (loggedIn) {
+        badge.textContent = isAdmin ? "👑 OWNER / ADMIN" : `MEMBER: ${currentUser.email}`;
+        badge.className = isAdmin
+          ? "text-xs font-bold px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40"
+          : "text-xs font-semibold px-2.5 py-1 rounded bg-slate-800 text-slate-300";
+      }
+    }
+
+    async function loadRecords() {
+      const { data, error } = await sb
+        .from("guild_records")
+        .select("*")
+        .eq("week_id", weekSelect.value)
+        .order("ign", { ascending: true });
+      if (!error) {
+        records = data || [];
+        renderDashboard();
+      }
+    }
+
+    function evaluateCompliance(r) {
+      const huntPass = (r.hunting_l2 || 0) >= 50;
+      const gfPass = (r.gf_points || 0) >= 4000;
+      const warPass = r.war_status === "YES";
+      const score = (huntPass ? 1 : 0) + (gfPass ? 1 : 0) + (warPass ? 1 : 0);
+      return { huntPass, gfPass, warPass, score, defaulter: score < 2 };
+    }
+
+    function renderDashboard() {
+      const topH = [...records].sort((a, b) => b.hunting_l2 - a.hunting_l2).slice(0, 5);
+      document.getElementById("topHunting").innerHTML = topH.map((r, i) =>
+        `<li class="flex justify-between bg-slate-950/60 px-3 py-1.5 rounded">
+          <span>#${i + 1} <strong>${r.ign}</strong></span>
+          <span class="text-amber-400 font-semibold">${r.hunting_l2} L2</span>
+        </li>`
+      ).join("") || `<li class="text-slate-500">No entries yet</li>`;
+
+      const topG = [...records].sort((a, b) => b.gf_points - a.gf_points).slice(0, 5);
+      document.getElementById("topGF").innerHTML = topG.map((r, i) =>
+        `<li class="flex justify-between bg-slate-950/60 px-3 py-1.5 rounded">
+          <span>#${i + 1} <strong>${r.ign}</strong></span>
+          <span class="text-emerald-400 font-semibold">${r.gf_points.toLocaleString()} pts</span>
+        </li>`
+      ).join("") || `<li class="text-slate-500">No entries yet</li>`;
+
+      let counts = { 3: 0, 2: 0, 1: 0, 0: 0 };
+      document.getElementById("rosterBody").innerHTML = records.map(r => {
+        const c = evaluateCompliance(r);
+        counts[c.score]++;
+        const warCell = isAdmin
+          ? `<button onclick="toggleWar('${r.id}', '${r.war_status}')" class="px-2.5 py-1 rounded text-xs font-bold ${r.war_status === 'YES' ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}">${r.war_status}</button>`
+          : `<span class="font-bold ${r.war_status === 'YES' ? 'text-emerald-400' : 'text-slate-400'}">${r.war_status}</span>`;
+
+        const proofCell = r.evidence_url
+          ? `<a href="${r.evidence_url}" target="_blank" class="text-sky-400 underline text-xs">View (${r.evidence_status})</a>` +
+            (isAdmin ? ` <button onclick="setProofStatus('${r.id}','APPROVED')" class="text-emerald-400 text-xs ml-1">✔</button> <button onclick="setProofStatus('${r.id}','REJECTED')" class="text-rose-400 text-xs">✖</button>` : "")
+          : `<span class="text-slate-500 text-xs">None</span>`;
+
+        return `<tr class="hover:bg-slate-800/40">
+          <td class="px-4 py-3 font-semibold">${r.ign}</td>
+          <td class="px-4 py-3 ${c.huntPass ? 'text-emerald-400' : 'text-rose-400'}">${r.hunting_l2}</td>
+          <td class="px-4 py-3 ${c.gfPass ? 'text-emerald-400' : 'text-rose-400'}">${r.gf_points.toLocaleString()}</td>
+          <td class="px-4 py-3">${warCell}</td>
+          <td class="px-4 py-3 font-bold">${c.score}/3</td>
+          <td class="px-4 py-3">
+            ${c.defaulter
+              ? `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-xs font-bold">DEFAULTER / KICK NEXT</span>`
+              : `<span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded text-xs font-semibold">SAFE</span>`}
+          </td>
+          <td class="px-4 py-3">${proofCell}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("summaryCounts").innerHTML = `
+        <span class="text-emerald-400">3/3: ${counts[3]}</span>
+        <span class="text-sky-400">2/3: ${counts[2]}</span>
+        <span class="text-amber-400">1/3: ${counts[1]}</span>
+        <span class="text-rose-400">0/3: ${counts[0]}</span>
+      `;
+    }
+
+    document.getElementById("memberForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const ign = document.getElementById("ignInput").value.trim();
+      const hunting_l2 = parseInt(document.getElementById("huntInput").value, 10) || 0;
+      const gf_points = parseInt(document.getElementById("gfInput").value, 10) || 0;
+      const file = document.getElementById("proofFile").files[0];
+
+      let evidence_url = null;
+      if (file) {
+        if (file.size > 15 * 1024 * 1024) return alert("Keep uploads under 15 MB to preserve free storage.");
+        const path = `${weekSelect.value}/${Date.now()}_${file.name}`;
+        const { error: upErr } = await sb.storage.from("evidence").upload(path, file);
+        if (!upErr) {
+          const { data: pub } = sb.storage.from("evidence").getPublicUrl(path);
+          evidence_url = pub.publicUrl;
+        }
+      }
+
+      const payload = {
+        week_id: weekSelect.value,
+        user_id: currentUser.id,
+        email: currentUser.email,
+        ign,
+        hunting_l2,
+        gf_points,
+        ...(evidence_url ? { evidence_url, evidence_status: "PENDING" } : {})
+      };
+
+      const { error } = await sb.from("guild_records").upsert(payload, { onConflict: "week_id,ign" });
+      if (error) alert(error.message);
+      else loadRecords();
+    };
+
+    window.toggleWar = async (id, current) => {
+      if (!isAdmin) return;
+      const next = current === "YES" ? "NO" : "YES";
+      await sb.from("guild_records").update({ war_status: next }).eq("id", id);
+      loadRecords();
+    };
+
+    window.setProofStatus = async (id, status) => {
+      if (!isAdmin) return;
+      await sb.from("guild_records").update({ evidence_status: status }).eq("id", id);
+      loadRecords();
+    };
+
+    document.getElementById("excelUpload").onchange = async (e) => {
+      if (!isAdmin) return;
+      const buf = await e.target.files[0].arrayBuffer();
+      const wb = XLSX.read(buf);
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      for (const row of rows) {
+        const ign = String(row.IGN || row.Name || row.Player || "").trim();
+        const hunting_l2 = Number(row.L2 ?? row.Hunting ?? row.Hunts ?? 0);
+        if (!ign) continue;
+        await sb.from("guild_records").upsert(
+          { week_id: weekSelect.value, email: ADMIN_EMAIL, ign, hunting_l2 },
+          { onConflict: "week_id,ign" }
+        );
+      }
+      loadRecords();
+    };
+
+    document.getElementById("warTxtUpload").onchange = async (e) => {
+      if (!isAdmin) return;
+      const text = await e.target.files[0].text();
+      for (const line of text.split(/\r?\n/)) {
+        const match = line.match(/^(.+?)\s*[-:=]\s*(YES|NO)$/i);
+        if (!match) continue;
+        const ign = match[1].trim();
+        const war_status = match[2].toUpperCase();
+        await sb.from("guild_records").upsert(
+          { week_id: weekSelect.value, email: ADMIN_EMAIL, ign, war_status },
+          { onConflict: "week_id,ign" }
+        );
+      }
+      loadRecords();
+    };
+
+    document.getElementById("exportDay8Btn").onclick = () => {
+      const header = ["Week", "IGN", "Hunting_L2", "GF_Points", "War", "Score_Out_Of_3", "Day8_Verdict"];
+      const csvRows = [header.join(",")];
+      records.forEach(r => {
+        const c = evaluateCompliance(r);
+        csvRows.push([
+          r.week_id, `"${r.ign}"`, r.hunting_l2, r.gf_points, r.war_status,
+          `${c.score}/3`, c.defaulter ? "DEFAULTER_KICK_NEXT" : "SAFE"
+        ].join(","));
+      });
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Day8_Guild_Report_${weekSelect.value}.csv`;
+      a.click();
+    };
+  </script>
+</body>
+</html>
