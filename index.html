@@ -115,7 +115,7 @@
     <div id="authBanner" class="py-16 text-center space-y-6">
       <div id="animatedHeroTitle" class="font-display text-3xl sm:text-5xl font-black text-white leading-tight"></div>
       <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
-        Report-synced Guild Roster, LordsBot Hunting evaluation (≥50 pts), War attendance, Vision-Accurate FDG Video Analyser &amp; Point Rectifier (≥4,000 pts), Top 5 All-Rounders, and Kick Engine.
+        IGG ID–anchored Guild Roster (preserves War, FDG &amp; Streaks across name changes), LordsBot Hunting evaluation (≥50 pts), War attendance, Vision-Grade FDG Video Analyser (≥4,000 pts), Top 5 All-Rounders, and Kick Engine.
       </p>
       <button onclick="document.getElementById('loginBtn').click()" class="btn-citadel text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-base">
         Sign in with Google ⚔️
@@ -188,7 +188,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
             <h2 class="font-display text-base font-bold text-white tracking-wide">⚡ Member Submission &amp; Proof Upload</h2>
-            <p class="text-xs text-slate-400">Submit your IGN, Hunting Points, or upload FDG screenshot/recording during FDG weeks.</p>
+            <p class="text-xs text-slate-400">Submit your IGN (or IGG ID), Hunting Points, or upload FDG screenshot/recording during FDG weeks.</p>
           </div>
           <span id="saveToast" class="hidden text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-1.5 rounded-full">
             ✔ Synced to Citadel
@@ -197,8 +197,8 @@
 
         <form id="memberForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Exact IGN</label>
-            <input id="ignInput" required placeholder="In-Game Name" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">IGN or IGG User ID</label>
+            <input id="ignInput" required placeholder="In-Game Name or ID" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Hunting Points (≥50)</label>
@@ -223,7 +223,7 @@
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-400 uppercase tracking-wider">
               <span>👑</span> R4 / R5 Automated Leadership Console
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Re-uploading any report overrides only that source's numbers and immediately recalculates all conditions together.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Tracked by permanent IGG ID—if a player changes their name, their War, FDG &amp; Kick Streak carry over automatically.</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <label class="inline-flex items-center gap-2.5 bg-slate-950/90 border border-emerald-500/35 px-3.5 py-2 rounded-xl cursor-pointer select-none">
@@ -235,6 +235,9 @@
             </button>
           </div>
         </div>
+
+        <!-- Rename Log Banner (shows whenever Excel upload detects IGN changes on same IGG ID) -->
+        <div id="renameNoticeBox" class="hidden bg-sky-500/10 border border-sky-500/35 rounded-xl p-3 text-xs text-sky-200"></div>
 
         <!-- Dynamic Admin Gmail Access -->
         <div class="bg-slate-950/80 border border-amber-500/25 rounded-xl p-4 space-y-3">
@@ -253,14 +256,14 @@
           <!-- 1. LordsBot Hunting Excel -->
           <div class="bg-slate-950/80 border border-amber-500/20 rounded-xl p-4">
             <label class="block text-xs font-bold text-amber-300 mb-1">1. Source A: LordsBot Hunting Report (.xlsx)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Overrides Hunting points only (preserves War &amp; FDG), removes players missing from report, flags new joiners, and recalculates all checks.</p>
+            <p class="text-[11px] text-slate-400 mb-3">Matches by permanent IGG ID first (updating renamed IGNs in-place while preserving War &amp; FDG), removes left/kicked IDs, and flags true new joiners.</p>
             <input id="excelUpload" type="file" accept=".xlsx,.xls,.csv" class="text-xs text-slate-300 file:bg-amber-500/20 file:text-amber-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
 
           <!-- 2. War Attendance Notepad -->
           <div class="bg-slate-950/80 border border-rose-500/20 rounded-xl p-4">
             <label class="block text-xs font-bold text-rose-300 mb-1">2. Source B: War Attendance Notepad (.txt)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Overrides War YES/NO only (preserves Hunting &amp; FDG) and recalculates all checks. Format: <code>PlayerName - YES</code></p>
+            <p class="text-[11px] text-slate-400 mb-3">Matches by IGN or IGG User ID (supports <code>PlayerName - YES</code> or <code>997212674 - YES</code>) and preserves Hunting &amp; FDG.</p>
             <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
 
@@ -280,14 +283,14 @@
             <div class="flex flex-wrap items-center gap-3">
               <input id="fdgVideoUpload" type="file" accept="video/*,image/*" class="text-xs text-slate-300 file:bg-emerald-500/20 file:text-emerald-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
               <button type="button" id="toggleBulkFdgPasteBtn" class="bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold px-3 py-1.5 rounded-lg text-xs">
-                📋 Paste FDG List (Name - Pts)
+                📋 Paste FDG List (Name or ID - Pts)
               </button>
             </div>
             <div id="aiScanStatus" class="text-[11px] text-emerald-300 font-medium"></div>
 
             <!-- Optional Bulk Paste Box -->
             <div id="bulkFdgPasteBox" class="hidden bg-slate-900/90 border border-white/10 rounded-xl p-3 space-y-2">
-              <p class="text-[11px] text-slate-400">Paste lines like <code>Han gyeol - 6902</code> or <code>G U R U: 6557</code> and load into the verification list:</p>
+              <p class="text-[11px] text-slate-400">Paste lines like <code>Han gyeol - 6902</code> or <code>997212674 - 4500</code> and load into the verification list:</p>
               <textarea id="bulkFdgTextarea" rows="4" placeholder="Han gyeol - 6902&#10;G U R U - 6557" class="w-full bg-slate-950 border border-white/10 rounded-lg p-2 text-xs text-white font-mono"></textarea>
               <button type="button" id="parseBulkFdgBtn" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold px-3 py-1.5 rounded-lg text-xs">Load into Check &amp; Rectify List</button>
             </div>
@@ -577,7 +580,16 @@
       const sel = document.getElementById("manualFdgPlayerSelect");
       if (!sel) return;
       const sorted = [...records].sort((a, b) => String(a.ign).localeCompare(String(b.ign)));
-      sel.innerHTML = sorted.map(r => `<option value="${r.id}">${r.ign} (Current: ${r.gf_points || 0})</option>`).join("");
+      sel.innerHTML = sorted.map(r => `<option value="${r.id}">${r.ign}${r.igg_id ? ' [' + r.igg_id + ']' : ''} (Current: ${r.gf_points || 0})</option>`).join("");
+    }
+
+    // Helper: Find player record by IGG ID first, then exact IGN
+    function findRecordByIdOrIgn(token, recList = records) {
+      const clean = String(token || "").trim();
+      if (!clean) return null;
+      const byId = recList.find(r => r.igg_id && String(r.igg_id).trim() === clean);
+      if (byId) return byId;
+      return recList.find(r => String(r.ign || "").trim().toLowerCase() === clean.toLowerCase()) || null;
     }
 
     function evaluatePlayer(r) {
@@ -722,7 +734,7 @@
 
     document.getElementById("memberForm").onsubmit = async (e) => {
       e.preventDefault();
-      const ign = document.getElementById("ignInput").value.trim();
+      const inputVal = document.getElementById("ignInput").value.trim();
       const hunting_l2 = parseInt(document.getElementById("huntInput").value, 10) || 0;
       const gf_points = parseInt(document.getElementById("gfInput").value, 10) || 0;
       const file = document.getElementById("proofFile").files[0];
@@ -738,20 +750,25 @@
         }
       }
 
-      const existing = records.find(r => String(r.ign).trim().toLowerCase() === ign.toLowerCase());
-      const { error } = await sb.from("guild_records").upsert({
+      const existing = findRecordByIdOrIgn(inputVal);
+      const finalIgn = existing ? existing.ign : inputVal;
+      const rowPayload = {
         week_id: weekSelect.value,
         user_id: currentUser.id,
         email: currentUser.email,
-        igg_id: existing ? existing.igg_id : null,
-        ign,
+        igg_id: existing ? existing.igg_id : (/^\d{6,12}$/.test(inputVal) ? inputVal : null),
+        ign: finalIgn,
         hunting_l2,
         gf_points: isFdgActive() ? gf_points : (existing ? (Number(existing.gf_points) || 0) : 0),
         war_status: existing ? (existing.war_status || "NO") : "NO",
         late_joiner: existing ? !!existing.late_joiner : false,
         defaulter_streak: existing ? (Number(existing.defaulter_streak) || 0) : 0,
         ...(evidence_url ? { evidence_url, evidence_status: "PENDING" } : {})
-      }, { onConflict: "week_id,ign" });
+      };
+
+      const { error } = existing
+        ? await sb.from("guild_records").update(rowPayload).eq("id", existing.id)
+        : await sb.from("guild_records").insert(rowPayload);
 
       if (error) alert(error.message);
       else {
@@ -783,7 +800,7 @@
       return isNaN(d) ? null : d;
     }
 
-    // 1. Source A: LordsBot Hunting Excel Upload
+    // 1. Source A: LordsBot Hunting Excel Upload (IGG ID–Anchored Identity & Rename Preservation)
     document.getElementById("excelUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
       try {
@@ -806,24 +823,34 @@
         const knownById = new Map();
         const knownByIgn = new Map();
         [...prevWeekRecords, ...records].forEach(r => {
-          if (r.igg_id) knownById.set(String(r.igg_id), r);
+          if (r.igg_id) knownById.set(String(r.igg_id).trim(), r);
           if (r.ign) knownByIgn.set(String(r.ign).trim().toLowerCase(), r);
         });
 
         const currentById = new Map();
         const currentByIgn = new Map();
         records.forEach(r => {
-          if (r.igg_id) currentById.set(String(r.igg_id), r);
+          if (r.igg_id) currentById.set(String(r.igg_id).trim(), r);
           if (r.ign) currentByIgn.set(String(r.ign).trim().toLowerCase(), r);
         });
 
-        const batchMap = new Map();
+        const seenIds = new Set();
+        const seenIgns = new Set();
+        const toUpdate = [];
+        const toInsert = [];
+        const renamesDetected = [];
         let newJoinerCount = 0;
 
         for (const row of rows) {
           const userId = String(row["User ID"] ?? "").trim();
           const ign = String(row.Name ?? row.IGN ?? "").trim();
           if (!ign || userId === "0" || ign.toLowerCase() === "total" || ign.toLowerCase() === "anonymous") continue;
+
+          // Deduplicate within the same sheet by IGG ID (or IGN)
+          const dedupKey = userId ? `id:${userId}` : `ign:${ign.toLowerCase()}`;
+          if (seenIds.has(dedupKey)) continue;
+          seenIds.add(dedupKey);
+          seenIgns.add(ign.toLowerCase());
 
           const calcPts = (Number(row["L2 (Hunt)"]) || 0) * 1 +
                           (Number(row["L3 (Hunt)"]) || 0) * 3 +
@@ -838,27 +865,38 @@
           const firstHuntStr = fhDate ? fhDate.toISOString().replace("T", " ").slice(0, 19) : "00:00:00";
           const lastHuntStr = lhDate ? lhDate.toISOString().replace("T", " ").slice(0, 19) : "00:00:00";
 
+          // Match historical & current player primarily by permanent IGG ID
           const knownPlayer = (userId && knownById.get(userId)) || knownByIgn.get(ign.toLowerCase());
           const curPlayer = (userId && currentById.get(userId)) || currentByIgn.get(ign.toLowerCase());
+
+          // Detect name change on same IGG ID
+          if (knownPlayer && String(knownPlayer.ign).trim().toLowerCase() !== ign.toLowerCase()) {
+            renamesDetected.push(`${knownPlayer.ign} ➔ ${ign} (ID: ${userId})`);
+          }
 
           let late_joiner = false;
           if (hasBaseline && !knownPlayer) {
             late_joiner = true;
           } else if (cycleStart && fhDate && (fhDate - cycleStart) > 48 * 3600 * 1000) {
             late_joiner = true;
+          } else if (curPlayer) {
+            late_joiner = !!curPlayer.late_joiner;
           }
           if (late_joiner) newJoinerCount++;
 
-          const priorWeekPlayer = prevWeekRecords.find(r => (userId && String(r.igg_id) === userId) || String(r.ign).trim().toLowerCase() === ign.toLowerCase());
+          const priorWeekPlayer = prevWeekRecords.find(r =>
+            (userId && String(r.igg_id).trim() === userId) ||
+            String(r.ign).trim().toLowerCase() === ign.toLowerCase()
+          );
           const baseStreak = priorWeekPlayer ? (Number(priorWeekPlayer.defaulter_streak) || 0) : 0;
           const newStreak = (hunting_l2 < 50 && !late_joiner) ? baseStreak + 1 : 0;
 
-          batchMap.set(ign.toLowerCase(), {
+          const recordData = {
             week_id: weekSelect.value,
             user_id: currentUser.id,
             email: currentUser.email,
-            igg_id: userId || null,
-            ign,
+            igg_id: userId || (curPlayer ? curPlayer.igg_id : null),
+            ign, // Updated to latest IGN while preserving row ID & stats
             hunting_l2,
             gf_points: curPlayer ? (Number(curPlayer.gf_points) || 0) : 0,
             war_status: curPlayer ? (curPlayer.war_status || "NO") : "NO",
@@ -866,18 +904,29 @@
             last_hunt_time: lastHuntStr,
             late_joiner,
             defaulter_streak: newStreak
-          });
+          };
+
+          if (curPlayer) {
+            toUpdate.push({ id: curPlayer.id, ...recordData });
+          } else {
+            toInsert.push(recordData);
+          }
         }
 
-        const payload = Array.from(batchMap.values());
-        if (!payload.length) {
+        const totalActive = toUpdate.length + toInsert.length;
+        if (!totalActive) {
           alert("No player rows found in Excel. Make sure columns 'User ID', 'Name', and 'Points (Hunt)' exist.");
           return;
         }
 
-        const reportIgnSet = new Set(payload.map(p => p.ign.toLowerCase()));
+        // Remove only players whose IGG ID (and IGN) are genuinely no longer in the guild report
+        const activeIdSet = new Set([...toUpdate, ...toInsert].map(p => p.igg_id).filter(Boolean));
         const leftOrKickedIds = records
-          .filter(r => !reportIgnSet.has(String(r.ign).trim().toLowerCase()))
+          .filter(r => {
+            const rid = String(r.igg_id || "").trim();
+            if (rid && activeIdSet.size > 0) return !activeIdSet.has(rid);
+            return !seenIgns.has(String(r.ign).trim().toLowerCase());
+          })
           .map(r => r.id);
 
         if (leftOrKickedIds.length > 0) {
@@ -885,17 +934,39 @@
         }
         lastRemovedCount = leftOrKickedIds.length;
 
-        const { error } = await sb.from("guild_records").upsert(payload, { onConflict: "week_id,ign" });
-        if (error) {
-          alert("Excel Import Error: " + error.message);
-          return;
+        // Update existing matched rows in-place by primary key `id` (prevents duplicate-row conflict on rename)
+        for (const item of toUpdate) {
+          const { id, ...fields } = item;
+          const { error } = await sb.from("guild_records").update(fields).eq("id", id);
+          if (error) {
+            alert("Excel Update Error: " + error.message);
+            return;
+          }
         }
 
+        if (toInsert.length > 0) {
+          const { error } = await sb.from("guild_records").insert(toInsert);
+          if (error) {
+            alert("Excel Insert Error: " + error.message);
+            return;
+          }
+        }
+
+        const renameBox = document.getElementById("renameNoticeBox");
+        if (renamesDetected.length > 0) {
+          renameBox.classList.remove("hidden");
+          renameBox.innerHTML = `<strong>🔄 Name Changes Preserved by IGG ID (${renamesDetected.length}):</strong> ${renamesDetected.join(" • ")}`;
+        } else {
+          renameBox.classList.add("hidden");
+        }
+
+        const passedHunt = [...toUpdate, ...toInsert].filter(p => p.hunting_l2 >= 50).length;
         alert(
-          `✔ Source A (Hunting) Overridden & Recalculated (${payload.length} active)\n` +
-          `• Removed ${leftOrKickedIds.length} missing players (Left/Kicked)\n` +
-          `• Flagged ${newJoinerCount} New Joiners\n` +
-          `• Passed Hunting (≥50 pts): ${payload.filter(p => p.hunting_l2 >= 50).length}`
+          `✔ Source A (Hunting) Synced by IGG ID (${totalActive} active)\n` +
+          `• Name Changes Preserved: ${renamesDetected.length}\n` +
+          `• Removed Left/Kicked Players: ${leftOrKickedIds.length}\n` +
+          `• Flagged True New Joiners: ${newJoinerCount}\n` +
+          `• Passed Hunting (≥50 pts): ${passedHunt}`
         );
         await loadRecords();
       } catch (err) {
@@ -905,7 +976,7 @@
       }
     };
 
-    // 2. Source B: War Notepad Upload
+    // 2. Source B: War Notepad Upload (Matches by IGN or IGG User ID)
     document.getElementById("warTxtUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
       try {
@@ -916,32 +987,19 @@
           if (match) warMap.set(match[1].trim().toLowerCase(), match[2].toUpperCase());
         }
 
-        const updates = [];
+        let updatedCount = 0;
         for (const r of records) {
-          const key = String(r.ign).trim().toLowerCase();
-          if (warMap.has(key)) {
-            updates.push({
-              week_id: r.week_id,
-              user_id: r.user_id || currentUser.id,
-              email: r.email || currentUser.email,
-              igg_id: r.igg_id,
-              ign: r.ign,
-              hunting_l2: Number(r.hunting_l2) || 0,
-              gf_points: Number(r.gf_points) || 0,
-              war_status: warMap.get(key),
-              first_hunt_time: r.first_hunt_time,
-              last_hunt_time: r.last_hunt_time,
-              late_joiner: !!r.late_joiner,
-              defaulter_streak: Number(r.defaulter_streak) || 0
-            });
+          const ignKey = String(r.ign || "").trim().toLowerCase();
+          const idKey = String(r.igg_id || "").trim().toLowerCase();
+          const matchedStatus = (idKey && warMap.get(idKey)) || warMap.get(ignKey);
+          if (matchedStatus) {
+            const { error } = await sb.from("guild_records").update({ war_status: matchedStatus }).eq("id", r.id);
+            if (error) return alert("War Update Error: " + error.message);
+            updatedCount++;
           }
         }
 
-        if (updates.length > 0) {
-          const { error } = await sb.from("guild_records").upsert(updates, { onConflict: "week_id,ign" });
-          if (error) return alert("War Update Error: " + error.message);
-        }
-        alert(`✔ Source B (War) Overridden & Recalculated for ${updates.length} active players.`);
+        alert(`✔ Source B (War) Overridden & Recalculated for ${updatedCount} active players.`);
         await loadRecords();
       } finally {
         e.target.value = "";
@@ -974,7 +1032,6 @@
         .replace(/[^\d]/g, "");
     }
 
-    // Extract cropped frames (cuts out "Your Rank: 72" top banner and "17/17" right contribution column)
     async function extractTableFrames(file) {
       const frames = [];
       const cropTable = (source, sw, sh) => {
@@ -1012,7 +1069,6 @@
       return frames;
     }
 
-    // Direct Gemini Multimodal Vision API Call (reads every frame accurately like Gemini)
     async function analyzeFramesWithGeminiVision(canvases, rosterIgns, apiKey, statusEl) {
       const sample = canvases.filter((_, idx) => idx % Math.max(1, Math.floor(canvases.length / 12)) === 0).slice(0, 12);
       statusEl.textContent = `🧠 Gemini Vision AI reading ${sample.length} cropped leaderboard frames...`;
@@ -1047,23 +1103,21 @@
       return JSON.parse(cleanJson);
     }
 
-    // Bulk Paste Box Handlers
+    // Bulk Paste Box Handlers (supports IGN or IGG User ID)
     document.getElementById("toggleBulkFdgPasteBtn").onclick = () => {
       document.getElementById("bulkFdgPasteBox").classList.toggle("hidden");
     };
 
     document.getElementById("parseBulkFdgBtn").onclick = () => {
       const raw = document.getElementById("bulkFdgTextarea").value;
-      const byIgn = new Map(records.map(r => [String(r.ign).trim().toLowerCase(), r]));
       const map = new Map(pendingFdgDetections.map(d => [d.id, d]));
       let added = 0;
 
       for (const line of raw.split(/\r?\n/)) {
         const m = line.match(/^(.+?)\s*[-:=]\s*(\d[\d,]*)$/);
         if (!m) continue;
-        const nameKey = m[1].trim().toLowerCase();
         const pts = Math.max(0, parseInt(m[2].replace(/,/g, ""), 10) || 0);
-        const rec = byIgn.get(nameKey);
+        const rec = findRecordByIdOrIgn(m[1]);
         if (rec) {
           map.set(rec.id, { id: rec.id, ign: rec.ign, rawDetected: pts, rectifiedPts: pts });
           added++;
@@ -1074,7 +1128,6 @@
       renderFdgReviewDrawer();
     };
 
-    // FDG Video AI Analyser -> Check -> Rectify -> Apply to Point System
     function renderFdgReviewDrawer() {
       const drawer = document.getElementById("fdgReviewDrawer");
       const rowsEl = document.getElementById("fdgReviewRows");
@@ -1138,34 +1191,15 @@
 
     document.getElementById("applyFdgPointsBtn").onclick = async () => {
       if (!isAdmin || !pendingFdgDetections.length) return;
-      const byId = new Map(records.map(r => [r.id, r]));
-      const updates = [];
+      let savedCount = 0;
 
       for (const item of pendingFdgDetections) {
-        const r = byId.get(item.id);
-        if (!r) continue;
-        updates.push({
-          week_id: r.week_id,
-          user_id: r.user_id || currentUser.id,
-          email: r.email || currentUser.email,
-          igg_id: r.igg_id,
-          ign: r.ign,
-          hunting_l2: Number(r.hunting_l2) || 0,
-          gf_points: item.rectifiedPts,
-          war_status: r.war_status || "NO",
-          first_hunt_time: r.first_hunt_time,
-          last_hunt_time: r.last_hunt_time,
-          late_joiner: !!r.late_joiner,
-          defaulter_streak: Number(r.defaulter_streak) || 0
-        });
-      }
-
-      if (updates.length > 0) {
-        const { error } = await sb.from("guild_records").upsert(updates, { onConflict: "week_id,ign" });
+        const { error } = await sb.from("guild_records").update({ gf_points: item.rectifiedPts }).eq("id", item.id);
         if (error) return alert("FDG Point System Save Error: " + error.message);
+        savedCount++;
       }
 
-      document.getElementById("aiScanStatus").textContent = `✔ Rectified & Added FDG points for ${updates.length} players into Point System!`;
+      document.getElementById("aiScanStatus").textContent = `✔ Rectified & Added FDG points for ${savedCount} players into Point System!`;
       pendingFdgDetections = [];
       document.getElementById("fdgReviewDrawer").classList.add("hidden");
       await loadRecords();
@@ -1199,7 +1233,6 @@
             }
           }
         } else {
-          // Dual-Column Isolated OCR (scans Name column & Points column separately using bounding boxes)
           const worker = await Tesseract.createWorker("eng");
           const scorePool = new Map();
 
@@ -1213,8 +1246,6 @@
               const words = line.words || [];
               if (words.length < 2) continue;
 
-              // Split words by horizontal X position inside the cropped table:
-              // Left 68% = Rank + Player Name | Right 32% = FDG Points
               const splitX = cvs.width * 0.68;
               const nameWords = words.filter(w => w.bbox.x0 < splitX);
               const scoreWords = words.filter(w => w.bbox.x0 >= splitX);
@@ -1225,7 +1256,6 @@
               const pts = parseInt(normalizeOcrDigits(rawScoreStr), 10);
               if (isNaN(pts) || pts > 7500) continue;
 
-              // Drop leading rank number if present in first word
               const cleanedNameTokens = nameWords.map(w => w.text);
               if (/^\d{1,3}$/.test(cleanedNameTokens[0])) cleanedNameTokens.shift();
               const candidateName = cleanedNameTokens.join("").toLowerCase().replace(/[^a-z0-9]/g, "");
