@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CITADEL COMMAND • Lords Mobile Live War Room</title>
+  <title>Guilds Report Analyser By Samudra • Lords Mobile Command</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -35,6 +35,30 @@
       0% { transform: translateX(-120%) skewX(-20deg); }
       100% { transform: translateX(220%) skewX(-20deg); }
     }
+    @keyframes charWave {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.35));
+      }
+      50% {
+        transform: translateY(-5px) scale(1.08);
+        filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.85));
+      }
+    }
+    @keyframes marqueeGlint {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .moving-char {
+      display: inline-block;
+      animation: charWave 2.4s ease-in-out infinite;
+    }
+    .sig-badge {
+      background: linear-gradient(90deg, #fbbf24, #fb7185, #38bdf8, #fbbf24);
+      background-size: 250% 250%;
+      animation: marqueeGlint 5s ease infinite;
+    }
     .hero-float { animation: heroFloat 4.2s ease-in-out infinite; }
     .glass-panel {
       background: linear-gradient(155deg, rgba(16, 22, 36, 0.80), rgba(8, 11, 19, 0.90));
@@ -65,12 +89,12 @@
   <header class="sticky top-0 z-30 border-b border-white/10 bg-[#05070c]/85 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 p-[1.5px]">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 p-[1.5px] hero-float">
           <div class="w-full h-full bg-[#090d16] rounded-[10px] flex items-center justify-center text-lg">🐉</div>
         </div>
         <div>
-          <h1 class="font-display text-base sm:text-lg font-black tracking-wider bg-gradient-to-r from-amber-200 via-amber-400 to-rose-300 bg-clip-text text-transparent">
-            CITADEL WAR ROOM
+          <h1 id="animatedHeaderTitle" class="font-display text-sm sm:text-lg font-black tracking-wider text-amber-300 flex flex-wrap items-center gap-x-1.5">
+            <!-- Populated with moving characters via JS -->
           </h1>
           <div id="modeSubtitle" class="text-[10px] text-emerald-400 font-semibold uppercase tracking-widest">
             Weekly Mode: Hunt (≥50) + War • FDG Off
@@ -91,11 +115,9 @@
 
     <!-- Login Banner -->
     <div id="authBanner" class="py-16 text-center space-y-6">
-      <h2 class="font-display text-4xl sm:text-5xl font-black text-white">
-        Lords Mobile <span class="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 bg-clip-text text-transparent">Guild Command</span>
-      </h2>
+      <div id="animatedHeroTitle" class="font-display text-3xl sm:text-5xl font-black text-white leading-tight"></div>
       <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
-        Report-synced Guild Roster, LordsBot Hunting evaluation (≥50 pts), War attendance, optional 3-week FDG scanner (≥4,000 pts), Top 5 All-Rounders, and Kick Engine.
+        Report-synced Guild Roster, LordsBot Hunting evaluation (≥50 pts), War attendance, conditional 3-week FDG AI Video Analyser &amp; Point Rectifier (≥4,000 pts), Top 5 All-Rounders, and Kick Engine.
       </p>
       <button onclick="document.getElementById('loginBtn').click()" class="btn-citadel text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-base">
         Sign in with Google ⚔️
@@ -106,7 +128,7 @@
     <div id="appContent" class="hidden space-y-8">
 
       <!-- KPI Telemetry Cards -->
-      <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="glass-panel rounded-2xl p-4">
           <div class="text-[11px] font-bold text-slate-400 uppercase">Active Roster</div>
           <div id="kpiRoster" class="text-2xl font-black text-white mt-1">0</div>
@@ -130,7 +152,7 @@
         <div class="glass-panel rounded-2xl p-4">
           <div class="text-[11px] font-bold text-rose-400 uppercase">Defaulters / Kick</div>
           <div id="kpiDefaulters" class="text-2xl font-black text-rose-400 mt-1">0</div>
-          <div id="kpiLeftCount" class="text-[11px] text-slate-400 mt-1">0 left/kicked last sync</div>
+          <div id="kpiLeftCount" class="text-[11px] text-slate-400 mt-1">0 left/kicked removed</div>
         </div>
       </div>
 
@@ -203,10 +225,9 @@
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-400 uppercase tracking-wider">
               <span>👑</span> R4 / R5 Automated Leadership Console
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Upload LordsBot Excel to sync the active roster (removes left/kicked players, flags new joiners) + War Notepad.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Re-uploading any report overrides only that source's numbers and immediately recalculates all conditions together.</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <!-- 3-Week FDG Toggle Switch -->
             <label class="inline-flex items-center gap-2.5 bg-slate-950/90 border border-emerald-500/35 px-3.5 py-2 rounded-xl cursor-pointer select-none">
               <input id="fdgToggle" type="checkbox" class="w-4 h-4 accent-emerald-400 rounded" />
               <span class="text-xs font-bold text-emerald-300">FDG Active This Week (Every 3 Wks)</span>
@@ -230,27 +251,53 @@
         </div>
 
         <!-- Automated File Importers -->
-        <div id="importerGrid" class="grid md:grid-cols-2 gap-4">
-          <!-- 1. LordsBot Hunting Excel (Master Roster Sync) -->
+        <div class="grid md:grid-cols-2 gap-4">
+          <!-- 1. LordsBot Hunting Excel -->
           <div class="bg-slate-950/80 border border-amber-500/20 rounded-xl p-4">
-            <label class="block text-xs font-bold text-amber-300 mb-1">1. LordsBot Hunting Report (.xlsx) — Roster Sync</label>
-            <p class="text-[11px] text-slate-400 mb-3">Updates server roster from report: missing players = <strong>Left/Kicked (removed)</strong>, unseen User IDs = <strong>🆕 New Joiner</strong>.</p>
+            <label class="block text-xs font-bold text-amber-300 mb-1">1. Source A: LordsBot Hunting Report (.xlsx)</label>
+            <p class="text-[11px] text-slate-400 mb-3">Overrides Hunting points only (preserves War &amp; FDG), removes players missing from report, flags new joiners, and recalculates all checks.</p>
             <input id="excelUpload" type="file" accept=".xlsx,.xls,.csv" class="text-xs text-slate-300 file:bg-amber-500/20 file:text-amber-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
 
           <!-- 2. War Attendance Notepad -->
           <div class="bg-slate-950/80 border border-rose-500/20 rounded-xl p-4">
-            <label class="block text-xs font-bold text-rose-300 mb-1">2. War Attendance Notepad (.txt)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Format per line: <code>PlayerName - YES</code> or <code>PlayerName - NO</code></p>
+            <label class="block text-xs font-bold text-rose-300 mb-1">2. Source B: War Attendance Notepad (.txt)</label>
+            <p class="text-[11px] text-slate-400 mb-3">Overrides War YES/NO only (preserves Hunting &amp; FDG) and recalculates all checks. Format: <code>PlayerName - YES</code></p>
             <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
 
-          <!-- 3. Optional AI FDG Video / Screenshot Scanner (Visible only when FDG Toggle is ON) -->
-          <div id="adminFdgBox" class="hidden bg-slate-950/80 border border-emerald-500/30 rounded-xl p-4 md:col-span-2">
-            <label class="block text-xs font-bold text-emerald-300 mb-1">3. AI FDG Recording / Screenshot Scanner (3-Week Event)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Scans uploaded FDG video frames or screenshots via OCR to auto-detect who hit <strong>≥4,000 pts</strong>.</p>
-            <input id="fdgVideoUpload" type="file" accept="video/*,image/*" class="text-xs text-slate-300 file:bg-emerald-500/20 file:text-emerald-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
-            <div id="aiScanStatus" class="text-[11px] text-emerald-300 mt-2 font-medium"></div>
+          <!-- 3. Conditional AI FDG Video Analyser + Check + Rectify + Point System Integration -->
+          <div id="adminFdgBox" class="hidden bg-slate-950/80 border border-emerald-500/35 rounded-xl p-4 md:col-span-2 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-emerald-300 mb-1">3. Source C: FDG Video AI Analyser, Check &amp; Point Rectifier (Active FDG Week)</label>
+              <p class="text-[11px] text-slate-400 mb-3">Upload FDG scrolling video or screenshot → AI extracts player points → Check &amp; rectify any misread scores → Apply directly into the Point System (≥4,000 pts).</p>
+              <input id="fdgVideoUpload" type="file" accept="video/*,image/*" class="text-xs text-slate-300 file:bg-emerald-500/20 file:text-emerald-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
+              <div id="aiScanStatus" class="text-[11px] text-emerald-300 mt-2 font-medium"></div>
+            </div>
+
+            <!-- AI Detected Results Review & Rectification Drawer -->
+            <div id="fdgReviewDrawer" class="hidden border-t border-emerald-500/25 pt-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-extrabold text-emerald-300 uppercase">🔍 AI Scan Check &amp; Rectification List</span>
+                  <p class="text-[11px] text-slate-400">Verify or edit any AI-detected FDG points before adding them into the official point system.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="manualFdgPlayerSelect" class="bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
+                  <input id="manualFdgScoreInput" type="number" min="0" placeholder="Pts" class="w-24 bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                  <button type="button" id="addManualFdgBtn" class="bg-white/10 hover:bg-white/20 text-slate-200 font-bold px-2.5 py-1.5 rounded-lg text-xs">+ Add/Fix</button>
+                </div>
+              </div>
+
+              <div id="fdgReviewRows" class="max-h-60 overflow-y-auto divide-y divide-white/5 bg-slate-900/70 rounded-xl border border-white/10 px-3"></div>
+
+              <div class="flex justify-end gap-2">
+                <button type="button" id="discardFdgScanBtn" class="bg-white/5 hover:bg-white/10 text-slate-300 font-semibold px-3.5 py-2 rounded-xl text-xs">Cancel</button>
+                <button type="button" id="applyFdgPointsBtn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">
+                  ✔ Confirm &amp; Add Rectified FDG Points to Point System
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -260,7 +307,7 @@
         <div class="p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="font-display text-base font-bold text-white tracking-wide">📋 Active Guild Roster &amp; Kick Status Ledger</h2>
-            <p id="tableSub" class="text-xs text-slate-400">Synced strictly to latest LordsBot report • Tracks Hunting (≥50), War (YES/NO), New Joiners &amp; Kick Flags</p>
+            <p id="tableSub" class="text-xs text-slate-400">Live combined evaluation across Hunting (≥50), War (YES/NO), and optional 3-week FDG (≥4,000)</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -294,7 +341,43 @@
     </div>
   </main>
 
+  <footer class="border-t border-white/10 py-4 text-center text-xs text-slate-400">
+    Guilds Report Analyser <span class="sig-badge text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full ml-1">By Samudra</span>
+  </footer>
+
   <script>
+    // Render Moving Characters Title: "Guilds Report Analyser By Samudra"
+    (function initMovingTitle() {
+      const titleText = "Guilds Report Analyser";
+      const authorText = "By Samudra";
+
+      function buildAnimatedHTML(mainStr, subStr, isHero) {
+        let idx = 0;
+        const mainChars = [...mainStr].map(ch => {
+          const delay = (idx++ * 0.06).toFixed(2);
+          if (ch === " ") return `<span class="inline-block w-1.5 sm:w-2"></span>`;
+          return `<span class="moving-char bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 bg-clip-text text-transparent" style="animation-delay:${delay}s">${ch}</span>`;
+        }).join("");
+
+        const subChars = [...subStr].map(ch => {
+          const delay = (idx++ * 0.06).toFixed(2);
+          if (ch === " ") return `<span class="inline-block w-1"></span>`;
+          return `<span class="moving-char" style="animation-delay:${delay}s">${ch}</span>`;
+        }).join("");
+
+        return isHero
+          ? `<div class="flex flex-wrap justify-center items-center gap-x-1">${mainChars}</div>
+             <div class="mt-2 inline-block sig-badge text-slate-950 font-extrabold text-sm sm:text-lg px-4 py-1 rounded-full tracking-widest uppercase">${subChars}</div>`
+          : `<span class="inline-flex items-center">${mainChars}</span>
+             <span class="sig-badge text-slate-950 font-extrabold text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full tracking-wider">${subChars}</span>`;
+      }
+
+      const headerEl = document.getElementById("animatedHeaderTitle");
+      const heroEl = document.getElementById("animatedHeroTitle");
+      if (headerEl) headerEl.innerHTML = buildAnimatedHTML(titleText, authorText, false);
+      if (heroEl) heroEl.innerHTML = buildAnimatedHTML(titleText, authorText, true);
+    })();
+
     // Ember Background Canvas
     (function initEmbers() {
       const canvas = document.getElementById("emberCanvas");
@@ -334,6 +417,7 @@
     let records = [];
     let activeFilter = "ALL";
     let lastRemovedCount = 0;
+    let pendingFdgDetections = []; // Holds AI-detected FDG scores for check & rectification
 
     const weekSelect = document.getElementById("weekSelect");
     const weeks = ["2026-W48", "2026-W49", "2026-W50", "2026-W51", "2026-W52"];
@@ -459,7 +543,15 @@
       const { data, error } = await sb.from("guild_records").select("*").eq("week_id", weekSelect.value);
       if (error) { alert("Database error: " + error.message); return; }
       records = data || [];
+      populateManualFdgSelect();
       renderDashboard();
+    }
+
+    function populateManualFdgSelect() {
+      const sel = document.getElementById("manualFdgPlayerSelect");
+      if (!sel) return;
+      const sorted = [...records].sort((a, b) => String(a.ign).localeCompare(String(b.ign)));
+      sel.innerHTML = sorted.map(r => `<option value="${r.id}">${r.ign} (Current: ${r.gf_points || 0})</option>`).join("");
     }
 
     function evaluatePlayer(r) {
@@ -469,7 +561,7 @@
       const warPass = r.war_status === "YES";
 
       const maxChecks = fdgOn ? 3 : 2;
-      const minRequired = fdgOn ? 2 : 1; // Normal week: pass Hunt OR War (both = Star); FDG week: 2/3
+      const minRequired = fdgOn ? 2 : 1;
       const passedCount = (huntPass ? 1 : 0) + (warPass ? 1 : 0) + (fdgOn && fdgPass ? 1 : 0);
 
       const isDefaulter = passedCount < minRequired && !r.late_joiner;
@@ -573,7 +665,11 @@
         else if (ev.isDefaulter) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">⚠️ DEFAULTER</span>`;
 
         const fdgCell = fdgOn
-          ? `<td class="px-4 py-3 font-bold ${ev.fdgPass ? 'text-emerald-400' : 'text-rose-400'}">${(Number(r.gf_points) || 0).toLocaleString()} pts</td>`
+          ? `<td class="px-4 py-3 font-bold ${ev.fdgPass ? 'text-emerald-400' : 'text-rose-400'}">
+              ${isAdmin
+                ? `<button onclick="quickEditFdg('${r.id}', '${r.ign.replace(/'/g, "\\'")}', ${Number(r.gf_points) || 0})" title="Click to rectify FDG points" class="underline decoration-dotted hover:text-amber-300">${(Number(r.gf_points) || 0).toLocaleString()} pts ✎</button>`
+                : `${(Number(r.gf_points) || 0).toLocaleString()} pts`}
+             </td>`
           : "";
 
         return `<tr class="hover:bg-white/[0.02]">
@@ -590,6 +686,17 @@
         </tr>`;
       }).join("") || `<tr><td colspan="${colSpan}" class="px-4 py-8 text-center text-xs text-slate-500">No records for ${weekSelect.value}. Upload your LordsBot Excel report above.</td></tr>`;
     }
+
+    // Direct inline FDG point rectification from table
+    window.quickEditFdg = async (id, ign, currentPts) => {
+      if (!isAdmin) return;
+      const val = prompt(`Rectify FDG Points for ${ign} (≥4,000 = PASS):`, currentPts);
+      if (val === null) return;
+      const parsed = Math.max(0, parseInt(val, 10) || 0);
+      const { error } = await sb.from("guild_records").update({ gf_points: parsed }).eq("id", id);
+      if (error) alert(error.message);
+      else await loadRecords();
+    };
 
     // Member Form Submit
     document.getElementById("memberForm").onsubmit = async (e) => {
@@ -610,13 +717,18 @@
         }
       }
 
+      const existing = records.find(r => String(r.ign).trim().toLowerCase() === ign.toLowerCase());
       const { error } = await sb.from("guild_records").upsert({
         week_id: weekSelect.value,
         user_id: currentUser.id,
         email: currentUser.email,
+        igg_id: existing ? existing.igg_id : null,
         ign,
         hunting_l2,
-        gf_points,
+        gf_points: isFdgActive() ? gf_points : (existing ? (Number(existing.gf_points) || 0) : 0),
+        war_status: existing ? (existing.war_status || "NO") : "NO",
+        late_joiner: existing ? !!existing.late_joiner : false,
+        defaulter_streak: existing ? (Number(existing.defaulter_streak) || 0) : 0,
         ...(evidence_url ? { evidence_url, evidence_status: "PENDING" } : {})
       }, { onConflict: "week_id,ign" });
 
@@ -650,10 +762,7 @@
       return isNaN(d) ? null : d;
     }
 
-    // 1. Report-Driven Roster Sync (LordsBot Hunting Excel)
-    // - Anyone in report = Active member
-    // - Anyone previously in server/prior week but missing from report = Left / Kicked (removed from active week)
-    // - Any unseen User ID / IGN compared to prior week = New Joiner (Exempt)
+    // 1. Source A: LordsBot Hunting Excel Upload
     document.getElementById("excelUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
       try {
@@ -664,7 +773,6 @@
         const totalRow = rows.find(r => Number(r["User ID"]) === 0 && String(r.Name).trim().toLowerCase() === "total");
         const cycleStart = totalRow ? parseExcelDate(totalRow["First Hunt Time"]) : null;
 
-        // Fetch previous week's roster to detect New Joiners vs Returning Members
         const weekIdx = weeks.indexOf(weekSelect.value);
         const prevWeekId = weekIdx > 0 ? weeks[weekIdx - 1] : null;
         let prevWeekRecords = [];
@@ -712,7 +820,6 @@
           const knownPlayer = (userId && knownById.get(userId)) || knownByIgn.get(ign.toLowerCase());
           const curPlayer = (userId && currentById.get(userId)) || currentByIgn.get(ign.toLowerCase());
 
-          // Flag as New Joiner if unseen in prior roster OR first hunt was >48h after cycle start
           let late_joiner = false;
           if (hasBaseline && !knownPlayer) {
             late_joiner = true;
@@ -721,8 +828,9 @@
           }
           if (late_joiner) newJoinerCount++;
 
-          const prevStreak = knownPlayer ? (Number(knownPlayer.defaulter_streak) || 0) : 0;
-          const newStreak = (hunting_l2 < 50 && !late_joiner) ? prevStreak + 1 : 0;
+          const priorWeekPlayer = prevWeekRecords.find(r => (userId && String(r.igg_id) === userId) || String(r.ign).trim().toLowerCase() === ign.toLowerCase());
+          const baseStreak = priorWeekPlayer ? (Number(priorWeekPlayer.defaulter_streak) || 0) : 0;
+          const newStreak = (hunting_l2 < 50 && !late_joiner) ? baseStreak + 1 : 0;
 
           batchMap.set(ign.toLowerCase(), {
             week_id: weekSelect.value,
@@ -746,7 +854,6 @@
           return;
         }
 
-        // Remove anyone in current week who is NO LONGER in the Excel report (Left or Kicked)
         const reportIgnSet = new Set(payload.map(p => p.ign.toLowerCase()));
         const leftOrKickedIds = records
           .filter(r => !reportIgnSet.has(String(r.ign).trim().toLowerCase()))
@@ -764,7 +871,7 @@
         }
 
         alert(
-          `✔ Server Roster Synced (${payload.length} active players)\n` +
+          `✔ Source A (Hunting) Overridden & Recalculated (${payload.length} active)\n` +
           `• Removed ${leftOrKickedIds.length} missing players (Left/Kicked)\n` +
           `• Flagged ${newJoinerCount} New Joiners\n` +
           `• Passed Hunting (≥50 pts): ${payload.filter(p => p.hunting_l2 >= 50).length}`
@@ -777,88 +884,216 @@
       }
     };
 
-    // 2. War Notepad Upload (Only updates players present in the active roster)
+    // 2. Source B: War Notepad Upload
     document.getElementById("warTxtUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
-      const text = await e.target.files[0].text();
-      const activeByIgn = new Map(records.map(r => [String(r.ign).trim().toLowerCase(), r]));
-      let updated = 0;
-
-      for (const line of text.split(/\r?\n/)) {
-        const match = line.match(/^(.+?)\s*[-:=]\s*(YES|NO)$/i);
-        if (!match) continue;
-        const ignKey = match[1].trim().toLowerCase();
-        const war_status = match[2].toUpperCase();
-        const existing = activeByIgn.get(ignKey);
-        if (existing) {
-          const { error } = await sb.from("guild_records").update({ war_status }).eq("id", existing.id);
-          if (!error) updated++;
+      try {
+        const text = await e.target.files[0].text();
+        const warMap = new Map();
+        for (const line of text.split(/\r?\n/)) {
+          const match = line.match(/^(.+?)\s*[-:=]\s*(YES|NO)$/i);
+          if (match) warMap.set(match[1].trim().toLowerCase(), match[2].toUpperCase());
         }
+
+        const updates = [];
+        for (const r of records) {
+          const key = String(r.ign).trim().toLowerCase();
+          if (warMap.has(key)) {
+            updates.push({
+              week_id: r.week_id,
+              user_id: r.user_id || currentUser.id,
+              email: r.email || currentUser.email,
+              igg_id: r.igg_id,
+              ign: r.ign,
+              hunting_l2: Number(r.hunting_l2) || 0,
+              gf_points: Number(r.gf_points) || 0,
+              war_status: warMap.get(key),
+              first_hunt_time: r.first_hunt_time,
+              last_hunt_time: r.last_hunt_time,
+              late_joiner: !!r.late_joiner,
+              defaulter_streak: Number(r.defaulter_streak) || 0
+            });
+          }
+        }
+
+        if (updates.length > 0) {
+          const { error } = await sb.from("guild_records").upsert(updates, { onConflict: "week_id,ign" });
+          if (error) return alert("War Update Error: " + error.message);
+        }
+        alert(`✔ Source B (War) Overridden & Recalculated for ${updates.length} active players.`);
+        await loadRecords();
+      } finally {
+        e.target.value = "";
       }
-      alert(`Updated War status for ${updated} active guild members.`);
+    };
+
+    // 3. Conditional FDG Video AI Analyser -> Check -> Rectify -> Apply to Point System
+    function renderFdgReviewDrawer() {
+      const drawer = document.getElementById("fdgReviewDrawer");
+      const rowsEl = document.getElementById("fdgReviewRows");
+      drawer.classList.remove("hidden");
+
+      if (!pendingFdgDetections.length) {
+        rowsEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">No players auto-matched from video text. Use the "+ Add/Fix" selector above to enter FDG points manually.</div>`;
+        return;
+      }
+
+      rowsEl.innerHTML = pendingFdgDetections.map((item, idx) => `
+        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-bold text-slate-100">${item.ign}</span>
+            <span class="text-[10px] text-slate-400 ml-2">AI Detected: ${item.rawDetected} pts</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" min="0" value="${item.rectifiedPts}"
+              onchange="updatePendingFdg(${idx}, this.value)"
+              class="w-24 bg-slate-950 border ${item.rectifiedPts >= 4000 ? 'border-emerald-500/50 text-emerald-300' : 'border-rose-500/50 text-rose-300'} rounded-lg px-2.5 py-1 font-bold text-right" />
+            <span class="w-16 text-center font-extrabold px-2 py-0.5 rounded ${item.rectifiedPts >= 4000 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+              ${item.rectifiedPts >= 4000 ? '✔ ≥4k' : '✘ <4k'}
+            </span>
+            <button type="button" onclick="removePendingFdg(${idx})" class="text-slate-500 hover:text-rose-400 font-bold px-1">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.updatePendingFdg = (idx, val) => {
+      pendingFdgDetections[idx].rectifiedPts = Math.max(0, parseInt(val, 10) || 0);
+      renderFdgReviewDrawer();
+    };
+
+    window.removePendingFdg = (idx) => {
+      pendingFdgDetections.splice(idx, 1);
+      renderFdgReviewDrawer();
+    };
+
+    document.getElementById("addManualFdgBtn").onclick = () => {
+      const sel = document.getElementById("manualFdgPlayerSelect");
+      const ptsInput = document.getElementById("manualFdgScoreInput");
+      const rec = records.find(r => String(r.id) === String(sel.value));
+      if (!rec) return;
+      const pts = Math.max(0, parseInt(ptsInput.value, 10) || 0);
+      const existingIdx = pendingFdgDetections.findIndex(p => p.id === rec.id);
+      if (existingIdx >= 0) {
+        pendingFdgDetections[existingIdx].rectifiedPts = pts;
+      } else {
+        pendingFdgDetections.push({ id: rec.id, ign: rec.ign, rawDetected: pts, rectifiedPts: pts });
+      }
+      ptsInput.value = "";
+      renderFdgReviewDrawer();
+    };
+
+    document.getElementById("discardFdgScanBtn").onclick = () => {
+      pendingFdgDetections = [];
+      document.getElementById("fdgReviewDrawer").classList.add("hidden");
+      document.getElementById("aiScanStatus").textContent = "";
+    };
+
+    document.getElementById("applyFdgPointsBtn").onclick = async () => {
+      if (!isAdmin || !pendingFdgDetections.length) return;
+      const byId = new Map(records.map(r => [r.id, r]));
+      const updates = [];
+
+      for (const item of pendingFdgDetections) {
+        const r = byId.get(item.id);
+        if (!r) continue;
+        updates.push({
+          week_id: r.week_id,
+          user_id: r.user_id || currentUser.id,
+          email: r.email || currentUser.email,
+          igg_id: r.igg_id,
+          ign: r.ign,
+          hunting_l2: Number(r.hunting_l2) || 0,
+          gf_points: item.rectifiedPts,
+          war_status: r.war_status || "NO",
+          first_hunt_time: r.first_hunt_time,
+          last_hunt_time: r.last_hunt_time,
+          late_joiner: !!r.late_joiner,
+          defaulter_streak: Number(r.defaulter_streak) || 0
+        });
+      }
+
+      if (updates.length > 0) {
+        const { error } = await sb.from("guild_records").upsert(updates, { onConflict: "week_id,ign" });
+        if (error) return alert("FDG Point System Save Error: " + error.message);
+      }
+
+      document.getElementById("aiScanStatus").textContent = `✔ Rectified & Added FDG points for ${updates.length} players into Point System!`;
+      pendingFdgDetections = [];
+      document.getElementById("fdgReviewDrawer").classList.add("hidden");
       await loadRecords();
     };
 
-    // 3. Optional AI OCR Scanner for FDG Recording / Screenshot (Every 3 weeks)
     document.getElementById("fdgVideoUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
+      if (!isFdgActive()) {
+        alert("Turn ON 'FDG Active This Week' first before scanning FDG video.");
+        e.target.value = "";
+        return;
+      }
       const file = e.target.files[0];
       const statusEl = document.getElementById("aiScanStatus");
-      statusEl.textContent = "⏳ AI scanning frames for player names & FDG points...";
+      statusEl.textContent = "⏳ AI scanning FDG video frames for player IGNs & points...";
 
-      const frames = [];
-      if (file.type.startsWith("image/")) {
-        frames.push(URL.createObjectURL(file));
-      } else if (file.type.startsWith("video/")) {
-        const video = document.createElement("video");
-        video.src = URL.createObjectURL(file);
-        video.muted = true;
-        await new Promise(res => { video.onloadedmetadata = res; });
-        const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext("2d");
+      try {
+        const frames = [];
+        if (file.type.startsWith("image/")) {
+          frames.push(URL.createObjectURL(file));
+        } else if (file.type.startsWith("video/")) {
+          const video = document.createElement("video");
+          video.src = URL.createObjectURL(file);
+          video.muted = true;
+          await new Promise(res => { video.onloadedmetadata = res; });
+          const canvas = document.createElement("canvas");
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext("2d");
 
-        const step = Math.max(1, video.duration / 6);
-        for (let t = 0.5; t < video.duration; t += step) {
-          video.currentTime = t;
-          await new Promise(res => { video.onseeked = res; });
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          frames.push(canvas.toDataURL("image/png"));
+          const step = Math.max(0.8, video.duration / 8);
+          for (let t = 0.4; t < video.duration; t += step) {
+            video.currentTime = t;
+            await new Promise(res => { video.onseeked = res; });
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            frames.push(canvas.toDataURL("image/png"));
+          }
         }
-      }
 
-      let combinedText = "";
-      for (let i = 0; i < frames.length; i++) {
-        statusEl.textContent = `🔍 AI OCR reading frame ${i + 1} of ${frames.length}...`;
-        const { data: { text } } = await Tesseract.recognize(frames[i], "eng");
-        combinedText += "\n" + text;
-      }
+        let combinedText = "";
+        for (let i = 0; i < frames.length; i++) {
+          statusEl.textContent = `🔍 AI OCR reading frame ${i + 1} of ${frames.length}...`;
+          const { data: { text } } = await Tesseract.recognize(frames[i], "eng");
+          combinedText += "\n" + text;
+        }
 
-      let matched = 0;
-      const lines = combinedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      for (const r of records) {
-        const cleanIgn = r.ign.toLowerCase().replace(/\s+/g, "");
-        if (cleanIgn.length < 3) continue;
-        for (let i = 0; i < lines.length; i++) {
-          const lineNorm = lines[i].toLowerCase().replace(/\s+/g, "");
-          if (lineNorm.includes(cleanIgn)) {
-            const windowText = [lines[i], lines[i + 1] || ""].join(" ");
-            const nums = (windowText.match(/\d[\d,\.]{2,6}/g) || [])
-              .map(n => parseInt(n.replace(/[^\d]/g, ""), 10))
-              .filter(n => n >= 100 && n <= 25000);
-            if (nums.length) {
-              const bestScore = Math.max(...nums);
-              await sb.from("guild_records").update({ gf_points: bestScore }).eq("id", r.id);
-              matched++;
-              break;
+        const detectedMap = new Map();
+        const lines = combinedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        for (const r of records) {
+          const cleanIgn = r.ign.toLowerCase().replace(/\s+/g, "");
+          if (cleanIgn.length < 3) continue;
+          for (let i = 0; i < lines.length; i++) {
+            const lineNorm = lines[i].toLowerCase().replace(/\s+/g, "");
+            if (lineNorm.includes(cleanIgn)) {
+              const windowText = [lines[i], lines[i + 1] || ""].join(" ");
+              const nums = (windowText.match(/\d[\d,\.]{2,6}/g) || [])
+                .map(n => parseInt(n.replace(/[^\d]/g, ""), 10))
+                .filter(n => n >= 100 && n <= 25000);
+              if (nums.length) {
+                const best = Math.max(...nums);
+                const prev = detectedMap.get(r.id);
+                if (!prev || best > prev.rawDetected) {
+                  detectedMap.set(r.id, { id: r.id, ign: r.ign, rawDetected: best, rectifiedPts: best });
+                }
+              }
             }
           }
         }
-      }
 
-      statusEl.textContent = `✔ AI Scan Complete: Updated FDG points for ${matched} players.`;
-      await loadRecords();
+        pendingFdgDetections = Array.from(detectedMap.values()).sort((a, b) => b.rectifiedPts - a.rectifiedPts);
+        statusEl.textContent = `✅ AI Scan finished (${pendingFdgDetections.length} players matched). Check & rectify scores below, then click Confirm.`;
+        renderFdgReviewDrawer();
+      } finally {
+        e.target.value = "";
+      }
     };
 
     // Export Compliance & Kick CSV
@@ -889,7 +1124,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Guild_Compliance_Kick_Report_${weekSelect.value}.csv`;
+      a.download = `Guilds_Report_Analyser_By_Samudra_${weekSelect.value}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
