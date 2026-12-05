@@ -3,76 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATHENA COMMAND • Lords Mobile Guild Hub</title>
+  <title>CITADEL COMMAND • Lords Mobile Live War Room</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #07090e;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.08), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(225, 29, 72, 0.07), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.05), transparent 45%);
+      background: #05070c;
+      overflow-x: hidden;
     }
     .font-display { font-family: 'Cinzel', serif; }
-    .glass-card {
-      background: linear-gradient(145deg, rgba(17, 22, 34, 0.85), rgba(10, 13, 22, 0.92));
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+
+    /* Continuous Ambient Aurora & Moving Battle Glow */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(225, 29, 72, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.10), transparent 45%),
+        #05070c;
+      animation: auroraShift 14s ease-in-out infinite alternate;
     }
-    .gold-border {
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      box-shadow: 0 0 25px -5px rgba(245, 158, 11, 0.15);
+    @keyframes auroraShift {
+      0% { transform: scale(1) translate(0, 0); }
+      100% { transform: scale(1.08) translate(-1.5%, -1.5%); }
     }
-    .btn-gold {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.3);
-      transition: all 0.2s ease;
+
+    /* Floating Levitating Character Animation */
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
     }
-    .btn-gold:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.45);
+    @keyframes heroFloatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #07090e; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+
+    .hero-float { animation: heroFloat 4.2s ease-in-out infinite; }
+    .hero-float-delay { animation: heroFloatSlow 5s ease-in-out 1.2s infinite; }
+    .pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      border: 2px solid rgba(245, 158, 11, 0.55);
+      animation: pulseRing 2.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(16, 22, 36, 0.78), rgba(8, 11, 19, 0.88));
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-panel:hover {
+      border-color: rgba(245, 158, 11, 0.28);
+      box-shadow: 0 22px 48px -10px rgba(245, 158, 11, 0.12);
+    }
+    .gold-rim {
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      box-shadow: 0 0 35px -8px rgba(245, 158, 11, 0.22);
+    }
+
+    .btn-citadel {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 55%, #b45309 100%);
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-citadel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.55);
+    }
+    .btn-citadel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      animation: shimmerSweep 3.2s infinite;
+    }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+<body class="text-slate-100 min-h-screen flex flex-col">
 
-  <!-- Top Tactical Command Bar -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#07090e]/85 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  <!-- Live Animated Background & Ember Canvas -->
+  <div class="aurora-bg"></div>
+  <canvas id="emberCanvas" class="fixed inset-0 pointer-events-none z-[-1]"></canvas>
+
+  <!-- Sticky Command Header -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#05070c]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-600 to-rose-700 p-[1px] shadow-lg shadow-amber-500/20">
-          <div class="w-full h-full bg-[#0b0e17] rounded-[11px] flex items-center justify-center text-lg">⚔️</div>
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 p-[1.5px] pulse-ring">
+          <div class="w-full h-full bg-[#090d16] rounded-[10px] flex items-center justify-center text-lg">🐉</div>
         </div>
         <div>
-          <h1 class="font-display text-base sm:text-lg font-bold tracking-wider bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">
-            GUILD WAR ROOM
+          <h1 class="font-display text-base sm:text-lg font-black tracking-wider bg-gradient-to-r from-amber-200 via-amber-400 to-rose-300 bg-clip-text text-transparent">
+            CITADEL WAR ROOM
           </h1>
-          <p class="text-[11px] text-slate-400 tracking-wide uppercase">Kingdom Command • Live Event Telemetry</p>
+          <div class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-semibold uppercase tracking-widest">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+            Live Kingdom Feed
+          </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 sm:gap-3">
-        <select id="weekSelect" class="bg-slate-900/90 border border-white/10 hover:border-amber-500/40 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 focus:outline-none focus:border-amber-400 transition">
+      <div class="flex items-center gap-2.5">
+        <select id="weekSelect" class="bg-slate-900/90 border border-white/10 hover:border-amber-400/50 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none">
         </select>
 
-        <span id="roleBadge" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg"></span>
+        <span id="roleBadge" class="hidden text-xs font-bold px-3 py-1.5 rounded-xl"></span>
 
-        <button id="loginBtn" class="btn-gold text-slate-950 font-bold px-4 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-2">
-          <span>Enter Citadel</span>
+        <button id="loginBtn" class="btn-citadel text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm">
+          Enter Citadel
         </button>
 
-        <button id="logoutBtn" class="hidden bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 transition">
-          Sign Out
+        <button id="logoutBtn" class="hidden bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 transition">
+          Exit
         </button>
       </div>
     </div>
@@ -80,193 +145,231 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
 
-    <!-- Cinematic Landing Screen (Logged Out) -->
-    <div id="authBanner" class="py-12 sm:py-20">
-      <div class="max-w-3xl mx-auto text-center space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold tracking-wider uppercase">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          Lords Mobile Guild Operations Portal
+    <!-- Cinematic Animated Landing Screen -->
+    <div id="authBanner" class="py-8 sm:py-14">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold tracking-wider uppercase">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            Next-Gen Guild War &amp; Hunting Engine
+          </div>
+
+          <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-[1.1]">
+            Command Every <span class="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 bg-clip-text text-transparent">Hunt, Rally &amp; Fest</span>
+          </h2>
+
+          <p class="text-slate-300/90 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            Real-time Monster Hunting telemetry, Guild Fest champion podiums, KvK / Baron War readiness, Dragon Arena, and FDG media verification in one live command center.
+          </p>
+
+          <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-3">
+            <button onclick="document.getElementById('loginBtn').click()" class="btn-citadel text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-sm sm:text-base flex items-center gap-2.5">
+              <span>Sign in with Google</span>
+              <span>⚔️</span>
+            </button>
+          </div>
         </div>
 
-        <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-          Track Every Hunt, Rally &amp; <span class="bg-gradient-to-r from-amber-300 via-amber-500 to-rose-400 bg-clip-text text-transparent">Guild Fest</span> in Real Time
-        </h2>
-
-        <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-          Unified command dashboard for Monster Hunting, Guild Fest, KvK / War Participation, Dragon Arena, and FDG proof verification.
-        </p>
-
-        <div class="pt-2">
-          <button onclick="document.getElementById('loginBtn').click()" class="btn-gold text-slate-950 font-bold px-8 py-3.5 rounded-xl text-sm sm:text-base inline-flex items-center gap-2.5">
-            <span>Sign in with Google to Access Dashboard</span>
-            <span>→</span>
-          </button>
-        </div>
-
-        <!-- Feature Preview Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-10 text-left">
-          <div class="glass-card rounded-xl p-4">
-            <div class="text-amber-400 text-lg mb-1">🐉</div>
-            <div class="text-xs font-bold text-slate-200">Monster Hunting</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">L2–L5 kill tracking &amp; leaderboards</div>
+        <!-- Animated Floating Character Showcase Cards -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+          <div class="glass-panel gold-rim rounded-2xl p-5 text-center hero-float">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-600/20 border border-amber-400/40 flex items-center justify-center shadow-lg shadow-amber-500/20 mb-3">
+              <!-- Custom Animated Warrior Crest SVG -->
+              <svg class="w-12 h-12 text-amber-400" viewBox="0 0 64 64" fill="none">
+                <path d="M32 6L50 14V30C50 43 42 53 32 58C22 53 14 43 14 30V14L32 6Z" stroke="currentColor" stroke-width="3" fill="rgba(245,158,11,0.15)"/>
+                <path d="M32 16L37 27L48 29L40 37L42 48L32 42L22 48L24 37L16 29L27 27L32 16Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="font-display text-xs font-bold text-amber-300 uppercase">Dragon Slayer</div>
+            <div class="text-[11px] text-slate-400 mt-1">L2–L5 Monster Hunting</div>
           </div>
-          <div class="glass-card rounded-xl p-4">
-            <div class="text-emerald-400 text-lg mb-1">🏆</div>
-            <div class="text-xs font-bold text-slate-200">Guild Fest</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Live point milestones &amp; MVP podium</div>
+
+          <div class="glass-panel rounded-2xl p-5 text-center hero-float-delay mt-6">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-rose-500/20 to-purple-600/20 border border-rose-400/40 flex items-center justify-center shadow-lg shadow-rose-500/20 mb-3">
+              <svg class="w-12 h-12 text-rose-400" viewBox="0 0 64 64" fill="none">
+                <path d="M18 46L46 18M46 18H32M46 18V32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M46 46L18 18M18 18H32M18 18V32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="32" cy="32" r="6" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="font-display text-xs font-bold text-rose-300 uppercase">War Marshal</div>
+            <div class="text-[11px] text-slate-400 mt-1">KvK, Baron &amp; Rally Ops</div>
           </div>
-          <div class="glass-card rounded-xl p-4">
-            <div class="text-rose-400 text-lg mb-1">⚔️</div>
-            <div class="text-xs font-bold text-slate-200">War &amp; KvK</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Rally participation &amp; combat readiness</div>
+
+          <div class="glass-panel rounded-2xl p-5 text-center hero-float-delay">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-600/20 border border-emerald-400/40 flex items-center justify-center shadow-lg shadow-emerald-500/20 mb-3">
+              <svg class="w-12 h-12 text-emerald-400" viewBox="0 0 64 64" fill="none">
+                <path d="M20 14H44V26C44 33 38.6 38 32 38C25.4 38 20 33 20 26V14Z" stroke="currentColor" stroke-width="3" fill="rgba(16,185,129,0.15)"/>
+                <path d="M24 50H40M32 38V50" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="font-display text-xs font-bold text-emerald-300 uppercase">Fest Sovereign</div>
+            <div class="text-[11px] text-slate-400 mt-1">Guild Fest &amp; Showdown</div>
           </div>
-          <div class="glass-card rounded-xl p-4">
-            <div class="text-sky-400 text-lg mb-1">🛡️</div>
-            <div class="text-xs font-bold text-slate-200">FDG &amp; Arena</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Instant screenshot &amp; clip verification</div>
+
+          <div class="glass-panel rounded-2xl p-5 text-center hero-float mt-6">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-600/20 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-sky-500/20 mb-3">
+              <svg class="w-12 h-12 text-sky-400" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="18" stroke="currentColor" stroke-width="3" fill="rgba(56,189,248,0.15)"/>
+                <path d="M26 24L42 32L26 40V24Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="font-display text-xs font-bold text-sky-300 uppercase">FDG &amp; Arena</div>
+            <div class="text-[11px] text-slate-400 mt-1">Live Proof &amp; Replay Vault</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Main Authenticated Command Dashboard -->
+    <!-- Authenticated Command Dashboard -->
     <div id="appContent" class="hidden space-y-8">
 
-      <!-- Live Guild KPI Summary Cards -->
+      <!-- Live Telemetry Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
-          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Roster</div>
-          <div id="kpiRoster" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Logged warriors this cycle</div>
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Warriors</div>
+          <div id="kpiRoster" class="text-3xl font-black text-white mt-1">0</div>
+          <div class="text-xs text-slate-400 mt-1">Checked in this cycle</div>
         </div>
-        <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
-          <div class="text-xs font-semibold text-amber-400/90 uppercase tracking-wider">Total Monsters Slain</div>
-          <div id="kpiHunts" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Combined L2+ guild kills</div>
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Monsters Slain</div>
+          <div id="kpiHunts" class="text-3xl font-black text-amber-400 mt-1">0</div>
+          <div class="text-xs text-slate-400 mt-1">Combined L2+ kills</div>
         </div>
-        <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
-          <div class="text-xs font-semibold text-emerald-400/90 uppercase tracking-wider">Guild Fest Score</div>
-          <div id="kpiGF" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Total accumulated GF points</div>
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Guild Fest Total</div>
+          <div id="kpiGF" class="text-3xl font-black text-emerald-400 mt-1">0</div>
+          <div class="text-xs text-slate-400 mt-1">Accumulated event points</div>
         </div>
-        <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
-          <div class="text-xs font-semibold text-rose-400/90 uppercase tracking-wider">War &amp; Event Active</div>
-          <div id="kpiWar" class="text-2xl sm:text-3xl font-extrabold text-rose-400 mt-1">0%</div>
-          <div class="text-xs text-slate-400 mt-1">Confirmed combat &amp; FDG turnout</div>
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="text-[11px] font-bold text-rose-400 uppercase tracking-wider">War &amp; FDG Turnout</div>
+          <div id="kpiWar" class="text-3xl font-black text-rose-400 mt-1">0%</div>
+          <div class="text-xs text-slate-400 mt-1">Combat-active roster</div>
         </div>
       </div>
 
-      <!-- MVP Spotlight Podiums -->
+      <!-- Animated Hero MVP Spotlight Cards -->
       <div class="grid lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-5">
+        <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="font-display text-sm font-bold text-amber-300 tracking-wider uppercase flex items-center gap-2">
-              <span>🐉</span> Top Monster Hunters
-            </h2>
-            <span class="text-[11px] text-slate-400 bg-white/5 px-2.5 py-0.5 rounded-full">Top 5 Slayers</span>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-xl hero-float">🐉</div>
+              <div>
+                <h2 class="font-display text-sm font-extrabold text-amber-300 tracking-wider uppercase">Apex Monster Hunters</h2>
+                <p class="text-[11px] text-slate-400">Top L2–L5 Slayers this season</p>
+              </div>
+            </div>
           </div>
           <div id="topHunting" class="space-y-2.5"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-5">
+        <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="font-display text-sm font-bold text-emerald-300 tracking-wider uppercase flex items-center gap-2">
-              <span>🏆</span> Guild Fest Champions
-            </h2>
-            <span class="text-[11px] text-slate-400 bg-white/5 px-2.5 py-0.5 rounded-full">Top 5 Scorers</span>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-xl hero-float-delay">🏆</div>
+              <div>
+                <h2 class="font-display text-sm font-extrabold text-emerald-300 tracking-wider uppercase">Guild Fest Champions</h2>
+                <p class="text-[11px] text-slate-400">Highest event point contributors</p>
+              </div>
+            </div>
           </div>
           <div id="topGF" class="space-y-2.5"></div>
         </div>
       </div>
 
-      <!-- Member Battle Log & Event Submission -->
-      <section class="glass-card rounded-2xl p-6">
+      <!-- Member Battle Log Submission -->
+      <section class="glass-panel rounded-2xl p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
-            <h2 class="font-display text-base font-bold text-white tracking-wide">📥 Submit Event Stats &amp; FDG Proof</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Update your Monster Hunts, Guild Fest points, Dragon Arena / FDG participation, and proof screenshot.</p>
+            <h2 class="font-display text-base font-bold text-white tracking-wide">⚡ Log Event Progress &amp; Upload Proof</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Record your Monster Hunts, Guild Fest points, Dragon Arena / FDG activity, and proof clip.</p>
           </div>
-          <span id="saveToast" class="hidden text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full">
-            ✔ Battle Log Updated
+          <span id="saveToast" class="hidden text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-1.5 rounded-full">
+            ✔ Stats Synced to Citadel
           </span>
         </div>
 
-        <form id="memberForm" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
-          <div class="lg:col-span-1">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">In-Game Name</label>
-            <input id="ignInput" required placeholder="Exact IGN" class="w-full bg-slate-950/80 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none transition" />
+        <form id="memberForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">In-Game Name (IGN)</label>
+            <input id="ignInput" required placeholder="Exact IGN" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">L2+ Hunts</label>
-            <input id="huntInput" type="number" min="0" required value="0" class="w-full bg-slate-950/80 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none transition" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">L2+ Monster Hunts</label>
+            <input id="huntInput" type="number" min="0" required value="0" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">GF Points</label>
-            <input id="gfInput" type="number" min="0" required value="0" class="w-full bg-slate-950/80 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none transition" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Guild Fest Points</label>
+            <input id="gfInput" type="number" min="0" required value="0" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">FDG / Arena Event</label>
-            <select id="eventTagInput" class="w-full bg-slate-950/80 border border-white/10 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none transition">
-              <option value="FDG + Hunting">FDG + Hunting</option>
-              <option value="Guild Fest">Guild Fest</option>
-              <option value="Dragon Arena">Dragon Arena</option>
-              <option value="KvK / Baron War">KvK / Baron War</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Proof (&lt;15MB)</label>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">FDG / War Media (&lt;15MB)</label>
             <input id="proofFile" type="file" accept="image/*,video/*" class="w-full text-xs text-slate-400 file:mr-2 file:bg-white/10 hover:file:bg-white/15 file:text-slate-200 file:border-0 file:px-3 file:py-2 file:rounded-lg file:cursor-pointer" />
           </div>
-          <button type="submit" class="btn-gold text-slate-950 font-bold py-2.5 px-4 rounded-xl text-sm w-full">
-            Save Stats
+          <button type="submit" class="btn-citadel text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-sm w-full">
+            Submit Battle Log
           </button>
         </form>
       </section>
 
-      <!-- R4 / R5 COMMANDER PANEL (Admins Only) -->
-      <section id="adminPanel" class="hidden glass-card gold-border rounded-2xl p-6 space-y-5">
+      <!-- R4 / R5 LEADERSHIP CONSOLE (Admins Only) -->
+      <section id="adminPanel" class="hidden glass-panel gold-rim rounded-2xl p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="inline-flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-400 uppercase tracking-wider">
               <span>👑</span> R4 / R5 Leadership Console
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Bulk import LordsBot / Excel hunt logs, upload War attendance lists, verify FDG proofs, or export full cycle stats.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Manage R4 Admin Gmails, bulk import Hunting/War sheets, verify FDG clips, and export cycle reports.</p>
           </div>
-          <button id="exportDay8Btn" class="bg-white/10 hover:bg-white/15 border border-amber-500/40 text-amber-300 font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
-            📊 Export Full Cycle CSV
+          <button id="exportDay8Btn" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+            📊 Export Season CSV
           </button>
         </div>
 
+        <!-- Live Admin Gmail Manager -->
+        <div class="bg-slate-950/80 border border-amber-500/25 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">🛡️ Officer / Admin Gmail Access</span>
+            <form id="addAdminForm" class="flex gap-2">
+              <input id="newAdminEmail" type="email" required placeholder="officer@gmail.com" class="bg-slate-900 border border-white/10 focus:border-amber-400 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none" />
+              <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">
+                + Grant Admin
+              </button>
+            </form>
+          </div>
+          <div id="adminListChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Bulk File Importers -->
         <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-slate-950/70 border border-white/10 rounded-xl p-4">
-            <label class="block text-xs font-bold text-slate-200 mb-1">1. Bulk Import Hunting Sheet (.xlsx / .csv)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Supports columns: <code class="text-amber-300">IGN</code> (or <code class="text-amber-300">Name</code>) and <code class="text-amber-300">L2</code> (or <code class="text-amber-300">Hunting</code>)</p>
+          <div class="bg-slate-950/75 border border-white/10 rounded-xl p-4">
+            <label class="block text-xs font-bold text-slate-200 mb-1">1. Import Hunting Sheet (.xlsx / .csv)</label>
+            <p class="text-[11px] text-slate-400 mb-3">Columns: <code class="text-amber-300">IGN</code> (or <code class="text-amber-300">Name</code>) and <code class="text-amber-300">L2</code> (or <code class="text-amber-300">Hunting</code>)</p>
             <input id="excelUpload" type="file" accept=".xlsx,.xls,.csv" class="text-xs text-slate-300 file:bg-amber-500/20 file:text-amber-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:mr-2" />
           </div>
-          <div class="bg-slate-950/70 border border-white/10 rounded-xl p-4">
-            <label class="block text-xs font-bold text-slate-200 mb-1">2. Bulk Import War / Event Roster (.txt)</label>
+          <div class="bg-slate-950/75 border border-white/10 rounded-xl p-4">
+            <label class="block text-xs font-bold text-slate-200 mb-1">2. Import War / Event Roster (.txt)</label>
             <p class="text-[11px] text-slate-400 mb-3">Format per line: <code class="text-emerald-300">PlayerName - YES</code> or <code class="text-rose-300">PlayerName - NO</code></p>
             <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:mr-2" />
           </div>
         </div>
       </section>
 
-      <!-- Interactive Guild Roster & Event Ledger -->
-      <section class="glass-card rounded-2xl overflow-hidden">
+      <!-- Live Guild Roster & Event Table -->
+      <section class="glass-panel rounded-2xl overflow-hidden">
         <div class="p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="font-display text-base font-bold text-white tracking-wide">📋 Guild Event Ledger</h2>
-            <p class="text-xs text-slate-400">Live progress across Hunting, Guild Fest, War, and FDG verification</p>
+            <h2 class="font-display text-base font-bold text-white tracking-wide">📋 Live Guild Event Roster</h2>
+            <p class="text-xs text-slate-400">Real-time Hunting, Guild Fest, War participation &amp; FDG verification</p>
           </div>
 
-          <!-- Search & Event Filter Controls -->
           <div class="flex flex-wrap items-center gap-2">
-            <input id="searchInput" type="text" placeholder="Search IGN..." class="bg-slate-950/80 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-            <div class="flex bg-slate-950/90 p-1 rounded-lg border border-white/10 text-xs">
-              <button data-filter="ALL" class="filter-btn px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-bold">All</button>
-              <button data-filter="WAR" class="filter-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">War Active</button>
-              <button data-filter="HUNT" class="filter-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Top Hunters</button>
-              <button data-filter="GF" class="filter-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">GF Stars</button>
+            <input id="searchInput" type="text" placeholder="Search IGN..." class="bg-slate-950/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <div class="flex bg-slate-950/90 p-1 rounded-xl border border-white/10 text-xs">
+              <button data-filter="ALL" class="filter-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">All</button>
+              <button data-filter="WAR" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">War Active</button>
+              <button data-filter="HUNT" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Hunters</button>
+              <button data-filter="GF" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">GF Stars</button>
             </div>
           </div>
         </div>
@@ -278,7 +381,7 @@
                 <th class="px-5 py-3.5">Warrior (IGN)</th>
                 <th class="px-5 py-3.5">Monster Hunting</th>
                 <th class="px-5 py-3.5">Guild Fest</th>
-                <th class="px-5 py-3.5">War / Rally</th>
+                <th class="px-5 py-3.5">War / KvK</th>
                 <th class="px-5 py-3.5">FDG / Proof</th>
               </tr>
             </thead>
@@ -291,27 +394,70 @@
   </main>
 
   <footer class="text-center text-xs text-slate-500 py-6 border-t border-white/5">
-    Lords Mobile Guild Command •
-    <button onclick="alert('Privacy Policy: Google Sign-In is used exclusively to authenticate guild members and display in-game event statistics.')" class="underline hover:text-slate-300">
+    Citadel War Room • Lords Mobile Guild Command •
+    <button onclick="alert('Privacy Policy: Google Sign-In is used exclusively to verify guild member identity and track in-game event statistics.')" class="underline hover:text-slate-300">
       Privacy Policy
     </button>
   </footer>
 
   <script>
+    // 1. Continuous Rising Battle Embers & Arcane Sparks Particle Engine
+    (function initEmbers() {
+      const canvas = document.getElementById("emberCanvas");
+      const ctx = canvas.getContext("2d");
+      let w, h, particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      const colors = ["rgba(251,191,36,", "rgba(249,115,22,", "rgba(244,63,94,", "rgba(56,189,248,"];
+      for (let i = 0; i < 65; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.6,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: -(Math.random() * 0.75 + 0.25),
+          alpha: Math.random() * 0.65 + 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color + p.alpha + ")";
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // 2. Supabase & Dynamic Admin Setup
     const SUPABASE_URL = "https://cmkoshtyhojernsrtpqu.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_TQAJRhAlMewBq04IpfbKUg_ZQGdlSQl";
-    const ADMIN_EMAILS = [
-      "thesamudraflows@gmail.com",
-      "macdgreat128@gmail.com"
-    ];
+    const FALLBACK_ADMINS = ["thesamudraflows@gmail.com", "macdgreat128@gmail.com"];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentUser = null;
     let isAdmin = false;
+    let adminEmails = [...FALLBACK_ADMINS];
     let records = [];
     let activeFilter = "ALL";
 
-    // Cycle Selector
     const weekSelect = document.getElementById("weekSelect");
     const currentWeek = "2026-W49";
     ["2026-W48", "2026-W49", "2026-W50", "2026-W51"].forEach(w => {
@@ -322,30 +468,78 @@
       weekSelect.appendChild(opt);
     });
 
-    // Auth Handlers
     document.getElementById("loginBtn").onclick = () =>
       sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
     document.getElementById("logoutBtn").onclick = () => sb.auth.signOut();
     weekSelect.onchange = () => loadRecords();
-
     document.getElementById("searchInput").oninput = () => renderDashboard();
+
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.onclick = () => {
         activeFilter = btn.dataset.filter;
         document.querySelectorAll(".filter-btn").forEach(b => {
-          b.className = "filter-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white";
+          b.className = "filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white";
         });
-        btn.className = "filter-btn px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-bold";
+        btn.className = "filter-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold";
         renderDashboard();
       };
     });
 
-    sb.auth.onAuthStateChange((_event, session) => {
+    sb.auth.onAuthStateChange(async (_event, session) => {
       currentUser = session?.user || null;
-      isAdmin = ADMIN_EMAILS.includes(currentUser?.email?.toLowerCase());
-      updateUIAuth();
-      if (currentUser) loadRecords();
+      if (currentUser) {
+        await loadAdmins();
+        isAdmin = adminEmails.includes(currentUser.email.toLowerCase());
+        updateUIAuth();
+        loadRecords();
+      } else {
+        isAdmin = false;
+        updateUIAuth();
+      }
     });
+
+    async function loadAdmins() {
+      const { data, error } = await sb.from("guild_admins").select("email").order("created_at", { ascending: true });
+      if (!error && data && data.length) {
+        adminEmails = data.map(row => row.email.toLowerCase());
+      } else {
+        adminEmails = [...FALLBACK_ADMINS];
+      }
+      renderAdminChips();
+    }
+
+    function renderAdminChips() {
+      const container = document.getElementById("adminListChips");
+      if (!container) return;
+      container.innerHTML = adminEmails.map(email => `
+        <span class="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-200 px-3 py-1 rounded-full text-xs font-medium">
+          <span>👑 ${email}</span>
+          ${email !== "thesamudraflows@gmail.com"
+            ? `<button onclick="removeAdmin('${email}')" class="text-rose-400 hover:text-rose-300 font-bold ml-1" title="Revoke Admin">✕</button>`
+            : `<span class="text-[10px] text-amber-400/70">(Owner)</span>`}
+        </span>
+      `).join("");
+    }
+
+    document.getElementById("addAdminForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const input = document.getElementById("newAdminEmail");
+      const email = input.value.trim().toLowerCase();
+      if (!email) return;
+      const { error } = await sb.from("guild_admins").upsert({ email, added_by: currentUser.email });
+      if (error) alert(error.message);
+      else {
+        input.value = "";
+        await loadAdmins();
+      }
+    };
+
+    window.removeAdmin = async (email) => {
+      if (!isAdmin || email === "thesamudraflows@gmail.com") return;
+      await sb.from("guild_admins").delete().eq("email", email);
+      await loadAdmins();
+    };
 
     function updateUIAuth() {
       const loggedIn = !!currentUser;
@@ -360,8 +554,8 @@
       if (loggedIn) {
         badge.textContent = isAdmin ? "👑 R4 / R5 ADMIN" : currentUser.email.split("@")[0];
         badge.className = isAdmin
-          ? "text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/40"
-          : "text-xs font-medium px-3 py-1.5 rounded-lg bg-white/5 text-slate-300 border border-white/10";
+          ? "text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/40"
+          : "text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/5 text-slate-300 border border-white/10";
       }
     }
 
@@ -378,7 +572,6 @@
     }
 
     function renderDashboard() {
-      // KPIs
       const totalHunts = records.reduce((s, r) => s + (r.hunting_l2 || 0), 0);
       const totalGF = records.reduce((s, r) => s + (r.gf_points || 0), 0);
       const warCount = records.filter(r => r.war_status === "YES").length;
@@ -389,11 +582,10 @@
       document.getElementById("kpiGF").textContent = totalGF.toLocaleString();
       document.getElementById("kpiWar").textContent = `${warPct}%`;
 
-      // Top 5 Hunting Podium
       const medals = ["🥇", "🥈", "🥉", "4", "5"];
       const topH = [...records].sort((a, b) => b.hunting_l2 - a.hunting_l2).slice(0, 5);
       document.getElementById("topHunting").innerHTML = topH.map((r, i) => `
-        <div class="flex items-center justify-between bg-slate-950/70 border border-white/5 px-3.5 py-2.5 rounded-xl">
+        <div class="flex items-center justify-between bg-slate-950/75 border border-white/5 px-3.5 py-2.5 rounded-xl">
           <div class="flex items-center gap-3">
             <span class="w-6 text-center font-bold text-sm ${i < 3 ? '' : 'text-slate-500'}">${medals[i]}</span>
             <span class="font-semibold text-sm text-slate-100">${r.ign}</span>
@@ -404,10 +596,9 @@
         </div>
       `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No hunting logs recorded yet.</p>`;
 
-      // Top 5 GF Podium
       const topG = [...records].sort((a, b) => b.gf_points - a.gf_points).slice(0, 5);
       document.getElementById("topGF").innerHTML = topG.map((r, i) => `
-        <div class="flex items-center justify-between bg-slate-950/70 border border-white/5 px-3.5 py-2.5 rounded-xl">
+        <div class="flex items-center justify-between bg-slate-950/75 border border-white/5 px-3.5 py-2.5 rounded-xl">
           <div class="flex items-center gap-3">
             <span class="w-6 text-center font-bold text-sm ${i < 3 ? '' : 'text-slate-500'}">${medals[i]}</span>
             <span class="font-semibold text-sm text-slate-100">${r.ign}</span>
@@ -418,7 +609,6 @@
         </div>
       `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No Guild Fest scores recorded yet.</p>`;
 
-      // Filter & Search Roster
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       let filtered = records.filter(r => r.ign.toLowerCase().includes(q));
       if (activeFilter === "WAR") filtered = filtered.filter(r => r.war_status === "YES");
@@ -488,7 +678,6 @@
       }).join("") || `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-500">No matching guild members found.</td></tr>`;
     }
 
-    // Submit Member Entry
     document.getElementById("memberForm").onsubmit = async (e) => {
       e.preventDefault();
       const ign = document.getElementById("ignInput").value.trim();
@@ -498,7 +687,7 @@
 
       let evidence_url = null;
       if (file) {
-        if (file.size > 15 * 1024 * 1024) return alert("Please keep media uploads under 15 MB.");
+        if (file.size > 15 * 1024 * 1024) return alert("Keep uploads under 15 MB.");
         const path = `${weekSelect.value}/${Date.now()}_${file.name}`;
         const { error: upErr } = await sb.storage.from("evidence").upload(path, file);
         if (!upErr) {
@@ -518,9 +707,8 @@
       };
 
       const { error } = await sb.from("guild_records").upsert(payload, { onConflict: "week_id,ign" });
-      if (error) {
-        alert(error.message);
-      } else {
+      if (error) alert(error.message);
+      else {
         const toast = document.getElementById("saveToast");
         toast.classList.remove("hidden");
         setTimeout(() => toast.classList.add("hidden"), 3000);
@@ -541,7 +729,6 @@
       loadRecords();
     };
 
-    // Bulk Excel Hunting Upload
     document.getElementById("excelUpload").onchange = async (e) => {
       if (!isAdmin) return;
       const buf = await e.target.files[0].arrayBuffer();
@@ -559,7 +746,6 @@
       loadRecords();
     };
 
-    // Bulk War Notepad Upload
     document.getElementById("warTxtUpload").onchange = async (e) => {
       if (!isAdmin) return;
       const text = await e.target.files[0].text();
@@ -576,7 +762,6 @@
       loadRecords();
     };
 
-    // Export CSV
     document.getElementById("exportDay8Btn").onclick = () => {
       const header = ["Season", "IGN", "Hunting_L2", "GF_Points", "War_Active", "Proof_Status"];
       const csvRows = [header.join(",")];
@@ -588,7 +773,7 @@
       const blob = new Blob([csvRows.join("\n")], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `Guild_Event_Report_${weekSelect.value}.csv`;
+      a.download = `Citadel_Season_Report_${weekSelect.value}.csv`;
       a.click();
     };
   </script>
