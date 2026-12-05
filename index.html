@@ -7,21 +7,15 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #05070c;
-      overflow-x: hidden;
-    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #05070c; overflow-x: hidden; }
     .font-display { font-family: 'Cinzel', serif; }
-
     .aurora-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
+      position: fixed; inset: 0; z-index: -2;
       background:
         radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.14), transparent 40%),
         radial-gradient(circle at 80% 30%, rgba(225, 29, 72, 0.14), transparent 42%),
@@ -33,68 +27,31 @@
       0% { transform: scale(1) translate(0, 0); }
       100% { transform: scale(1.08) translate(-1.5%, -1.5%); }
     }
-
     @keyframes heroFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-10px) rotate(1.5deg); }
-    }
-    @keyframes heroFloatSlow {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-7px) scale(1.03); }
-    }
-    @keyframes pulseRing {
-      0% { transform: scale(0.92); opacity: 0.7; }
-      70% { transform: scale(1.18); opacity: 0; }
-      100% { transform: scale(1.18); opacity: 0; }
+      50% { transform: translateY(-9px) rotate(1.2deg); }
     }
     @keyframes shimmerSweep {
       0% { transform: translateX(-120%) skewX(-20deg); }
       100% { transform: translateX(220%) skewX(-20deg); }
     }
-
     .hero-float { animation: heroFloat 4.2s ease-in-out infinite; }
-    .hero-float-delay { animation: heroFloatSlow 5s ease-in-out 1.2s infinite; }
-    .pulse-ring::after {
-      content: '';
-      position: absolute;
-      inset: -4px;
-      border-radius: inherit;
-      border: 2px solid rgba(245, 158, 11, 0.55);
-      animation: pulseRing 2.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-    }
-
     .glass-panel {
-      background: linear-gradient(155deg, rgba(16, 22, 36, 0.78), rgba(8, 11, 19, 0.88));
+      background: linear-gradient(155deg, rgba(16, 22, 36, 0.80), rgba(8, 11, 19, 0.90));
       backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75);
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .glass-panel:hover {
-      border-color: rgba(245, 158, 11, 0.28);
-      box-shadow: 0 22px 48px -10px rgba(245, 158, 11, 0.12);
-    }
-    .gold-rim {
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      box-shadow: 0 0 35px -8px rgba(245, 158, 11, 0.22);
-    }
-
+    .gold-rim { border: 1px solid rgba(245, 158, 11, 0.4); box-shadow: 0 0 35px -8px rgba(245, 158, 11, 0.22); }
     .btn-citadel {
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
       background: linear-gradient(135deg, #fbbf24 0%, #d97706 55%, #b45309 100%);
       box-shadow: 0 6px 24px rgba(245, 158, 11, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease;
     }
-    .btn-citadel:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.55);
-    }
+    .btn-citadel:hover { transform: translateY(-2px); }
     .btn-citadel::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 45%; height: 100%;
+      content: ''; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
       animation: shimmerSweep 3.2s infinite;
     }
@@ -102,210 +59,140 @@
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col">
 
-  <!-- Live Animated Background & Ember Canvas -->
   <div class="aurora-bg"></div>
   <canvas id="emberCanvas" class="fixed inset-0 pointer-events-none z-[-1]"></canvas>
 
-  <!-- Sticky Command Header -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#05070c]/80 backdrop-blur-xl">
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#05070c]/85 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 p-[1.5px] pulse-ring">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 p-[1.5px]">
           <div class="w-full h-full bg-[#090d16] rounded-[10px] flex items-center justify-center text-lg">🐉</div>
         </div>
         <div>
           <h1 class="font-display text-base sm:text-lg font-black tracking-wider bg-gradient-to-r from-amber-200 via-amber-400 to-rose-300 bg-clip-text text-transparent">
             CITADEL WAR ROOM
           </h1>
-          <div class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-semibold uppercase tracking-widest">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-            Live Kingdom Feed
+          <div class="text-[10px] text-emerald-400 font-semibold uppercase tracking-widest">
+            2/3 Compliance • Top 5 All-Rounders • Kick Engine
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-2.5">
-        <select id="weekSelect" class="bg-slate-900/90 border border-white/10 hover:border-amber-400/50 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none">
-        </select>
-
+        <select id="weekSelect" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none"></select>
         <span id="roleBadge" class="hidden text-xs font-bold px-3 py-1.5 rounded-xl"></span>
-
-        <button id="loginBtn" class="btn-citadel text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm">
-          Enter Citadel
-        </button>
-
-        <button id="logoutBtn" class="hidden bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 transition">
-          Exit
-        </button>
+        <button id="loginBtn" class="btn-citadel text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm">Enter Citadel</button>
+        <button id="logoutBtn" class="hidden bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300">Exit</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
 
-    <!-- Cinematic Animated Landing Screen -->
-    <div id="authBanner" class="py-8 sm:py-14">
-      <div class="grid lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold tracking-wider uppercase">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            Next-Gen Guild War &amp; Hunting Engine
-          </div>
-
-          <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-[1.1]">
-            Command Every <span class="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 bg-clip-text text-transparent">Hunt, Rally &amp; Fest</span>
-          </h2>
-
-          <p class="text-slate-300/90 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
-            Real-time Monster Hunting telemetry, Guild Fest champion podiums, KvK / Baron War readiness, Dragon Arena, and FDG media verification in one live command center.
-          </p>
-
-          <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-3">
-            <button onclick="document.getElementById('loginBtn').click()" class="btn-citadel text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-sm sm:text-base flex items-center gap-2.5">
-              <span>Sign in with Google</span>
-              <span>⚔️</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Animated Floating Character Showcase Cards -->
-        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
-          <div class="glass-panel gold-rim rounded-2xl p-5 text-center hero-float">
-            <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-600/20 border border-amber-400/40 flex items-center justify-center shadow-lg shadow-amber-500/20 mb-3">
-              <svg class="w-12 h-12 text-amber-400" viewBox="0 0 64 64" fill="none">
-                <path d="M32 6L50 14V30C50 43 42 53 32 58C22 53 14 43 14 30V14L32 6Z" stroke="currentColor" stroke-width="3" fill="rgba(245,158,11,0.15)"/>
-                <path d="M32 16L37 27L48 29L40 37L42 48L32 42L22 48L24 37L16 29L27 27L32 16Z" fill="currentColor"/>
-              </svg>
-            </div>
-            <div class="font-display text-xs font-bold text-amber-300 uppercase">Dragon Slayer</div>
-            <div class="text-[11px] text-slate-400 mt-1">L2–L5 Monster Hunting</div>
-          </div>
-
-          <div class="glass-panel rounded-2xl p-5 text-center hero-float-delay mt-6">
-            <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-rose-500/20 to-purple-600/20 border border-rose-400/40 flex items-center justify-center shadow-lg shadow-rose-500/20 mb-3">
-              <svg class="w-12 h-12 text-rose-400" viewBox="0 0 64 64" fill="none">
-                <path d="M18 46L46 18M46 18H32M46 18V32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M46 46L18 18M18 18H32M18 18V32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-                <circle cx="32" cy="32" r="6" fill="currentColor"/>
-              </svg>
-            </div>
-            <div class="font-display text-xs font-bold text-rose-300 uppercase">War Marshal</div>
-            <div class="text-[11px] text-slate-400 mt-1">KvK, Baron &amp; Rally Ops</div>
-          </div>
-
-          <div class="glass-panel rounded-2xl p-5 text-center hero-float-delay">
-            <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-600/20 border border-emerald-400/40 flex items-center justify-center shadow-lg shadow-emerald-500/20 mb-3">
-              <svg class="w-12 h-12 text-emerald-400" viewBox="0 0 64 64" fill="none">
-                <path d="M20 14H44V26C44 33 38.6 38 32 38C25.4 38 20 33 20 26V14Z" stroke="currentColor" stroke-width="3" fill="rgba(16,185,129,0.15)"/>
-                <path d="M24 50H40M32 38V50" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="font-display text-xs font-bold text-emerald-300 uppercase">Fest Sovereign</div>
-            <div class="text-[11px] text-slate-400 mt-1">Guild Fest &amp; Showdown</div>
-          </div>
-
-          <div class="glass-panel rounded-2xl p-5 text-center hero-float mt-6">
-            <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-600/20 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-sky-500/20 mb-3">
-              <svg class="w-12 h-12 text-sky-400" viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="32" r="18" stroke="currentColor" stroke-width="3" fill="rgba(56,189,248,0.15)"/>
-                <path d="M26 24L42 32L26 40V24Z" fill="currentColor"/>
-              </svg>
-            </div>
-            <div class="font-display text-xs font-bold text-sky-300 uppercase">FDG &amp; Arena</div>
-            <div class="text-[11px] text-slate-400 mt-1">Live Proof &amp; Replay Vault</div>
-          </div>
-        </div>
-      </div>
+    <!-- Login Banner -->
+    <div id="authBanner" class="py-16 text-center space-y-6">
+      <h2 class="font-display text-4xl sm:text-5xl font-black text-white">
+        Lords Mobile <span class="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 bg-clip-text text-transparent">Guild Command</span>
+      </h2>
+      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+        Automated LordsBot Hunting Point evaluation (≥50 pts), AI FDG Video/Screenshot scanner (≥4,000 pts), War attendance tracking, Top 5 All-Rounders, and Kick List automation.
+      </p>
+      <button onclick="document.getElementById('loginBtn').click()" class="btn-citadel text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-base">
+        Sign in with Google ⚔️
+      </button>
     </div>
 
-    <!-- Authenticated Command Dashboard -->
+    <!-- Authenticated Dashboard -->
     <div id="appContent" class="hidden space-y-8">
 
-      <!-- Live Telemetry Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="glass-panel rounded-2xl p-5">
-          <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Warriors</div>
-          <div id="kpiRoster" class="text-3xl font-black text-white mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Checked in this cycle</div>
+      <!-- KPI Telemetry Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-[11px] font-bold text-slate-400 uppercase">Tracked Roster</div>
+          <div id="kpiRoster" class="text-2xl font-black text-white mt-1">0</div>
+          <div id="kpiLate" class="text-[11px] text-sky-400 mt-1">0 mid-week joiners</div>
         </div>
-        <div class="glass-panel rounded-2xl p-5">
-          <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Monsters Slain</div>
-          <div id="kpiHunts" class="text-3xl font-black text-amber-400 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Combined L2+ kills</div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-[11px] font-bold text-amber-400 uppercase">Hunt Passed (≥50)</div>
+          <div id="kpiHuntPass" class="text-2xl font-black text-amber-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">L2×1 L3×3 L4×10 L5×15</div>
         </div>
-        <div class="glass-panel rounded-2xl p-5">
-          <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Guild Fest Total</div>
-          <div id="kpiGF" class="text-3xl font-black text-emerald-400 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Accumulated event points</div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-[11px] font-bold text-emerald-400 uppercase">FDG Passed (≥4k)</div>
+          <div id="kpiFdgPass" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Verified ≥4,000 pts</div>
         </div>
-        <div class="glass-panel rounded-2xl p-5">
-          <div class="text-[11px] font-bold text-rose-400 uppercase tracking-wider">War &amp; FDG Turnout</div>
-          <div id="kpiWar" class="text-3xl font-black text-rose-400 mt-1">0%</div>
-          <div class="text-xs text-slate-400 mt-1">Combat-active roster</div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-[11px] font-bold text-purple-400 uppercase">3/3 All-Rounders</div>
+          <div id="kpiAllRounder" class="text-2xl font-black text-purple-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Hunt + FDG + War</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-[11px] font-bold text-rose-400 uppercase">Defaulters / Kick</div>
+          <div id="kpiDefaulters" class="text-2xl font-black text-rose-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Below 2/3 minimum</div>
         </div>
       </div>
 
-      <!-- Animated Hero MVP Spotlight Cards -->
+      <!-- Top 5 All-Rounders (3/3) & Kick List Watch -->
       <div class="grid lg:grid-cols-2 gap-6">
-        <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
+        <div class="glass-panel gold-rim rounded-2xl p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-xl hero-float">🐉</div>
+              <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-xl hero-float">👑</div>
               <div>
-                <h2 class="font-display text-sm font-extrabold text-amber-300 tracking-wider uppercase">Apex Monster Hunters</h2>
-                <p class="text-[11px] text-slate-400">Top L2–L5 Slayers this season</p>
+                <h2 class="font-display text-sm font-extrabold text-amber-300 tracking-wider uppercase">Top 5 All-Rounders (3/3 Done)</h2>
+                <p class="text-[11px] text-slate-400">Passed Hunting (≥50) + FDG (≥4,000) + War (YES)</p>
               </div>
             </div>
           </div>
-          <div id="topHunting" class="space-y-2.5"></div>
+          <div id="topAllRounders" class="space-y-2.5"></div>
         </div>
 
-        <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
+        <div class="glass-panel rounded-2xl p-6 border border-rose-500/30">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-xl hero-float-delay">🏆</div>
+              <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-xl">👢</div>
               <div>
-                <h2 class="font-display text-sm font-extrabold text-emerald-300 tracking-wider uppercase">Guild Fest Champions</h2>
-                <p class="text-[11px] text-slate-400">Highest event point contributors</p>
+                <h2 class="font-display text-sm font-extrabold text-rose-400 tracking-wider uppercase">Defaulter &amp; Next-List Kick Queue</h2>
+                <p class="text-[11px] text-slate-400">Failed 2/3 minimum • Auto-flagged for kick on next list</p>
               </div>
             </div>
           </div>
-          <div id="topGF" class="space-y-2.5"></div>
+          <div id="kickQueueList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
-      <!-- Member Battle Log Submission -->
+      <!-- Member Self-Submit & Proof Upload -->
       <section class="glass-panel rounded-2xl p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
-            <h2 class="font-display text-base font-bold text-white tracking-wide">⚡ Log Event Progress &amp; Upload Proof</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Record your Monster Hunts, Guild Fest points, Dragon Arena / FDG activity, and proof clip.</p>
+            <h2 class="font-display text-base font-bold text-white tracking-wide">⚡ Member Submission &amp; Proof Upload</h2>
+            <p class="text-xs text-slate-400">Submit your IGN, Hunting Points, FDG Points, or upload your FDG screenshot/recording.</p>
           </div>
           <span id="saveToast" class="hidden text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-1.5 rounded-full">
-            ✔ Stats Synced to Citadel
+            ✔ Synced to Citadel
           </span>
         </div>
 
         <form id="memberForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">In-Game Name (IGN)</label>
-            <input id="ignInput" required placeholder="Exact IGN" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Exact IGN</label>
+            <input id="ignInput" required placeholder="In-Game Name" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">L2+ Monster Hunts</label>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Hunting Points (≥50)</label>
             <input id="huntInput" type="number" min="0" required value="0" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Guild Fest Points</label>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">FDG Points (≥4,000)</label>
             <input id="gfInput" type="number" min="0" required value="0" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">FDG / War Media (&lt;15MB)</label>
-            <input id="proofFile" type="file" accept="image/*,video/*" class="w-full text-xs text-slate-400 file:mr-2 file:bg-white/10 hover:file:bg-white/15 file:text-slate-200 file:border-0 file:px-3 file:py-2 file:rounded-lg file:cursor-pointer" />
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">FDG Video / Pic (&lt;25MB)</label>
+            <input id="proofFile" type="file" accept="image/*,video/*" class="w-full text-xs text-slate-400 file:mr-2 file:bg-white/10 file:text-slate-200 file:border-0 file:px-3 file:py-2 file:rounded-lg" />
           </div>
-          <button type="submit" class="btn-citadel text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-sm w-full">
-            Submit Battle Log
-          </button>
+          <button type="submit" class="btn-citadel text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-sm w-full">Save Entry</button>
         </form>
       </section>
 
@@ -314,59 +201,69 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-400 uppercase tracking-wider">
-              <span>👑</span> R4 / R5 Leadership Console
+              <span>👑</span> R4 / R5 Automated Leadership Console
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Manage R4 Admin Gmails, bulk import Hunting/War sheets, verify FDG clips, and export cycle reports.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Upload LordsBot Excel, AI-scan FDG Video Recordings for 4,000+ pts, upload War Notepad, and export Kick/All-Rounder CSV.</p>
           </div>
-          <button id="exportDay8Btn" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
-            📊 Export Season CSV
+          <button id="exportDay8Btn" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            📊 Export Full Compliance &amp; Kick CSV
           </button>
         </div>
 
-        <!-- Live Admin Gmail Manager -->
+        <!-- Dynamic Admin Gmail Access -->
         <div class="bg-slate-950/80 border border-amber-500/25 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">🛡️ Officer / Admin Gmail Access</span>
+            <span class="text-xs font-bold text-amber-300 uppercase">🛡️ Officer / Admin Gmail Access</span>
             <form id="addAdminForm" class="flex gap-2">
-              <input id="newAdminEmail" type="email" required placeholder="officer@gmail.com" class="bg-slate-900 border border-white/10 focus:border-amber-400 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none" />
-              <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">
-                + Grant Admin
-              </button>
+              <input id="newAdminEmail" type="email" required placeholder="officer@gmail.com" class="bg-slate-900 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white" />
+              <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">+ Grant Admin</button>
             </form>
           </div>
           <div id="adminListChips" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Bulk File Importers -->
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-slate-950/75 border border-white/10 rounded-xl p-4">
-            <label class="block text-xs font-bold text-slate-200 mb-1">1. Import Hunting Sheet (.xlsx / .csv)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Columns: <code class="text-amber-300">IGN</code> (or <code class="text-amber-300">Name</code>) and <code class="text-amber-300">L2</code> (or <code class="text-amber-300">Hunting</code>)</p>
-            <input id="excelUpload" type="file" accept=".xlsx,.xls,.csv" class="text-xs text-slate-300 file:bg-amber-500/20 file:text-amber-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:mr-2" />
+        <!-- 3 Automated File Importers -->
+        <div class="grid md:grid-cols-3 gap-4">
+          <!-- 1. LordsBot Hunting Excel -->
+          <div class="bg-slate-950/80 border border-amber-500/20 rounded-xl p-4">
+            <label class="block text-xs font-bold text-amber-300 mb-1">1. LordsBot Hunting Report (.xlsx)</label>
+            <p class="text-[11px] text-slate-400 mb-3">Reads <code>User ID</code>, <code>Name</code>, <code>Points (Hunt)</code> (≥50 pass), and detects late joiners via <code>First Hunt Time</code>.</p>
+            <input id="excelUpload" type="file" accept=".xlsx,.xls,.csv" class="text-xs text-slate-300 file:bg-amber-500/20 file:text-amber-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
-          <div class="bg-slate-950/75 border border-white/10 rounded-xl p-4">
-            <label class="block text-xs font-bold text-slate-200 mb-1">2. Import War / Event Roster (.txt)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Format per line: <code class="text-emerald-300">PlayerName - YES</code> or <code class="text-rose-300">PlayerName - NO</code></p>
-            <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg file:mr-2" />
+
+          <!-- 2. AI FDG Video / Screenshot Scanner -->
+          <div class="bg-slate-950/80 border border-emerald-500/20 rounded-xl p-4">
+            <label class="block text-xs font-bold text-emerald-300 mb-1">2. AI FDG Recording / Pic Scanner</label>
+            <p class="text-[11px] text-slate-400 mb-3">Scans uploaded FDG video frames or screenshots via OCR to auto-detect who hit <strong>≥4,000 pts</strong>.</p>
+            <input id="fdgVideoUpload" type="file" accept="video/*,image/*" class="text-xs text-slate-300 file:bg-emerald-500/20 file:text-emerald-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
+            <div id="aiScanStatus" class="text-[11px] text-emerald-300 mt-2 font-medium"></div>
+          </div>
+
+          <!-- 3. War Attendance Notepad -->
+          <div class="bg-slate-950/80 border border-rose-500/20 rounded-xl p-4">
+            <label class="block text-xs font-bold text-rose-300 mb-1">3. War Attendance Notepad (.txt)</label>
+            <p class="text-[11px] text-slate-400 mb-3">Format per line: <code>PlayerName - YES</code> or <code>PlayerName - NO</code></p>
+            <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
         </div>
       </section>
 
-      <!-- Live Guild Roster & Event Table -->
+      <!-- Full Guild Compliance & Roster Table -->
       <section class="glass-panel rounded-2xl overflow-hidden">
         <div class="p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="font-display text-base font-bold text-white tracking-wide">📋 Live Guild Event Roster</h2>
-            <p class="text-xs text-slate-400">Real-time Hunting, Guild Fest, War participation &amp; FDG verification</p>
+            <h2 class="font-display text-base font-bold text-white tracking-wide">📋 Guild 2/3 Rule &amp; Kick Status Ledger</h2>
+            <p class="text-xs text-slate-400">Tracks Hunting Points (≥50), FDG Points (≥4,000), War (YES/NO), Late Joiners, and Repeat Kick Flags</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <input id="searchInput" type="text" placeholder="Search IGN..." class="bg-slate-950/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <input id="searchInput" type="text" placeholder="Search IGN or User ID..." class="bg-slate-950/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500" />
             <div class="flex bg-slate-950/90 p-1 rounded-xl border border-white/10 text-xs">
               <button data-filter="ALL" class="filter-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">All</button>
-              <button data-filter="WAR" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">War Active</button>
-              <button data-filter="HUNT" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Hunters</button>
-              <button data-filter="GF" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">GF Stars</button>
+              <button data-filter="ALLROUNDER" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">3/3 Stars</button>
+              <button data-filter="DEFAULTER" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Defaulters</button>
+              <button data-filter="KICK" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Kick List</button>
+              <button data-filter="LATE" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">New/Rejoin</button>
             </div>
           </div>
         </div>
@@ -375,73 +272,50 @@
           <table class="w-full text-left text-sm">
             <thead class="bg-slate-950/80 text-slate-400 text-[11px] uppercase tracking-wider">
               <tr>
-                <th class="px-5 py-3.5">Warrior (IGN)</th>
-                <th class="px-5 py-3.5">Monster Hunting</th>
-                <th class="px-5 py-3.5">Guild Fest</th>
-                <th class="px-5 py-3.5">War / KvK</th>
-                <th class="px-5 py-3.5">FDG / Proof</th>
+                <th class="px-4 py-3.5">Player (IGN / ID)</th>
+                <th class="px-4 py-3.5">Hunt Pts (≥50)</th>
+                <th class="px-4 py-3.5">FDG Pts (≥4,000)</th>
+                <th class="px-4 py-3.5">War</th>
+                <th class="px-4 py-3.5">Score</th>
+                <th class="px-4 py-3.5">Status / Kick Action</th>
               </tr>
             </thead>
             <tbody id="rosterBody" class="divide-y divide-white/5"></tbody>
           </table>
         </div>
       </section>
-
     </div>
   </main>
 
-  <footer class="text-center text-xs text-slate-500 py-6 border-t border-white/5">
-    Citadel War Room • Lords Mobile Guild Command •
-    <button onclick="alert('Privacy Policy: Google Sign-In is used exclusively to verify guild member identity and track in-game event statistics.')" class="underline hover:text-slate-300">
-      Privacy Policy
-    </button>
-  </footer>
-
   <script>
-    // 1. Continuous Rising Battle Embers Particle Engine
+    // Ember Background Canvas
     (function initEmbers() {
       const canvas = document.getElementById("emberCanvas");
       const ctx = canvas.getContext("2d");
       let w, h, particles = [];
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      }
-      window.addEventListener("resize", resize);
-      resize();
-
-      const colors = ["rgba(251,191,36,", "rgba(249,115,22,", "rgba(244,63,94,", "rgba(56,189,248,"];
-      for (let i = 0; i < 65; i++) {
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      window.addEventListener("resize", resize); resize();
+      const colors = ["rgba(251,191,36,", "rgba(249,115,22,", "rgba(244,63,94,"];
+      for (let i = 0; i < 55; i++) {
         particles.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 2.2 + 0.6,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: -(Math.random() * 0.75 + 0.25),
-          alpha: Math.random() * 0.65 + 0.2,
-          color: colors[Math.floor(Math.random() * colors.length)]
+          x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + 0.6,
+          vx: (Math.random() - 0.5) * 0.4, vy: -(Math.random() * 0.7 + 0.2),
+          alpha: Math.random() * 0.6 + 0.2, color: colors[Math.floor(Math.random() * colors.length)]
         });
       }
-
       function animate() {
         ctx.clearRect(0, 0, w, h);
         for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
+          p.x += p.vx; p.y += p.vy;
           if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-          if (p.x < -10) p.x = w + 10;
-          if (p.x > w + 10) p.x = -10;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.color + p.alpha + ")";
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color + p.alpha + ")"; ctx.fill();
         }
         requestAnimationFrame(animate);
       }
       animate();
     })();
 
-    // 2. Supabase & Dynamic Admin Setup
     const SUPABASE_URL = "https://cmkoshtyhojernsrtpqu.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_TQAJRhAlMewBq04IpfbKUg_ZQGdlSQl";
     const FALLBACK_ADMINS = ["thesamudraflows@gmail.com", "macdgreat128@gmail.com"];
@@ -457,8 +331,7 @@
     const currentWeek = "2026-W49";
     ["2026-W48", "2026-W49", "2026-W50", "2026-W51"].forEach(w => {
       const opt = document.createElement("option");
-      opt.value = w;
-      opt.textContent = `Season ${w}`;
+      opt.value = w; opt.textContent = `Season ${w}`;
       if (w === currentWeek) opt.selected = true;
       weekSelect.appendChild(opt);
     });
@@ -472,9 +345,7 @@
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.onclick = () => {
         activeFilter = btn.dataset.filter;
-        document.querySelectorAll(".filter-btn").forEach(b => {
-          b.className = "filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white";
-        });
+        document.querySelectorAll(".filter-btn").forEach(b => b.className = "filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white");
         btn.className = "filter-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold";
         renderDashboard();
       };
@@ -495,25 +366,16 @@
 
     async function loadAdmins() {
       const { data, error } = await sb.from("guild_admins").select("email").order("created_at", { ascending: true });
-      if (!error && data && data.length) {
-        adminEmails = data.map(row => row.email.toLowerCase());
-      } else {
-        adminEmails = [...FALLBACK_ADMINS];
-      }
-      renderAdminChips();
-    }
-
-    function renderAdminChips() {
+      adminEmails = (!error && data && data.length) ? data.map(r => r.email.toLowerCase()) : [...FALLBACK_ADMINS];
       const container = document.getElementById("adminListChips");
-      if (!container) return;
-      container.innerHTML = adminEmails.map(email => `
-        <span class="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-200 px-3 py-1 rounded-full text-xs font-medium">
-          <span>👑 ${email}</span>
-          ${email !== "thesamudraflows@gmail.com"
-            ? `<button onclick="removeAdmin('${email}')" class="text-rose-400 hover:text-rose-300 font-bold ml-1" title="Revoke Admin">✕</button>`
-            : `<span class="text-[10px] text-amber-400/70">(Owner)</span>`}
-        </span>
-      `).join("");
+      if (container) {
+        container.innerHTML = adminEmails.map(email => `
+          <span class="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-200 px-3 py-1 rounded-full text-xs">
+            👑 ${email}
+            ${email !== "thesamudraflows@gmail.com" ? `<button onclick="removeAdmin('${email}')" class="text-rose-400 font-bold ml-1">✕</button>` : ""}
+          </span>
+        `).join("");
+      }
     }
 
     document.getElementById("addAdminForm").onsubmit = async (e) => {
@@ -523,17 +385,13 @@
       const email = input.value.trim().toLowerCase();
       if (!email) return;
       const { error } = await sb.from("guild_admins").upsert({ email, added_by: currentUser.email });
-      if (error) alert("Admin error: " + error.message);
-      else {
-        input.value = "";
-        await loadAdmins();
-      }
+      if (error) alert(error.message);
+      else { input.value = ""; await loadAdmins(); }
     };
 
     window.removeAdmin = async (email) => {
       if (!isAdmin || email === "thesamudraflows@gmail.com") return;
-      const { error } = await sb.from("guild_admins").delete().eq("email", email);
-      if (error) alert(error.message);
+      await sb.from("guild_admins").delete().eq("email", email);
       await loadAdmins();
     };
 
@@ -556,130 +414,124 @@
     }
 
     async function loadRecords() {
-      const { data, error } = await sb
-        .from("guild_records")
-        .select("*")
-        .eq("week_id", weekSelect.value)
-        .order("hunting_l2", { ascending: false });
-
-      if (error) {
-        console.error("Load error:", error);
-        alert("Database read error: " + error.message);
-        return;
-      }
+      const { data, error } = await sb.from("guild_records").select("*").eq("week_id", weekSelect.value);
+      if (error) { alert("Database error: " + error.message); return; }
       records = data || [];
       renderDashboard();
     }
 
-    function renderDashboard() {
-      const totalHunts = records.reduce((s, r) => s + (Number(r.hunting_l2) || 0), 0);
-      const totalGF = records.reduce((s, r) => s + (Number(r.gf_points) || 0), 0);
-      const warCount = records.filter(r => r.war_status === "YES").length;
-      const warPct = records.length ? Math.round((warCount / records.length) * 100) : 0;
-
-      document.getElementById("kpiRoster").textContent = records.length;
-      document.getElementById("kpiHunts").textContent = totalHunts.toLocaleString();
-      document.getElementById("kpiGF").textContent = totalGF.toLocaleString();
-      document.getElementById("kpiWar").textContent = `${warPct}%`;
-
-      const medals = ["🥇", "🥈", "🥉", "4", "5"];
-      const topH = [...records].sort((a, b) => (Number(b.hunting_l2) || 0) - (Number(a.hunting_l2) || 0)).slice(0, 5);
-      document.getElementById("topHunting").innerHTML = topH.map((r, i) => `
-        <div class="flex items-center justify-between bg-slate-950/75 border border-white/5 px-3.5 py-2.5 rounded-xl">
-          <div class="flex items-center gap-3">
-            <span class="w-6 text-center font-bold text-sm ${i < 3 ? '' : 'text-slate-500'}">${medals[i]}</span>
-            <span class="font-semibold text-sm text-slate-100">${r.ign}</span>
-          </div>
-          <span class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-lg">
-            ${Number(r.hunting_l2) || 0} Hunts
-          </span>
-        </div>
-      `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No hunting logs recorded yet.</p>`;
-
-      const topG = [...records].sort((a, b) => (Number(b.gf_points) || 0) - (Number(a.gf_points) || 0)).slice(0, 5);
-      document.getElementById("topGF").innerHTML = topG.map((r, i) => `
-        <div class="flex items-center justify-between bg-slate-950/75 border border-white/5 px-3.5 py-2.5 rounded-xl">
-          <div class="flex items-center gap-3">
-            <span class="w-6 text-center font-bold text-sm ${i < 3 ? '' : 'text-slate-500'}">${medals[i]}</span>
-            <span class="font-semibold text-sm text-slate-100">${r.ign}</span>
-          </div>
-          <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
-            ${(Number(r.gf_points) || 0).toLocaleString()} pts
-          </span>
-        </div>
-      `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No Guild Fest scores recorded yet.</p>`;
-
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      let filtered = records.filter(r => (r.ign || "").toLowerCase().includes(q));
-      if (activeFilter === "WAR") filtered = filtered.filter(r => r.war_status === "YES");
-      if (activeFilter === "HUNT") filtered = filtered.filter(r => (Number(r.hunting_l2) || 0) >= 50);
-      if (activeFilter === "GF") filtered = filtered.filter(r => (Number(r.gf_points) || 0) >= 4000);
-
-      document.getElementById("rosterBody").innerHTML = filtered.map(r => {
-        const hunts = Number(r.hunting_l2) || 0;
-        const gf = Number(r.gf_points) || 0;
-        const huntPct = Math.min(100, Math.round((hunts / 50) * 100));
-        const gfPct = Math.min(100, Math.round((gf / 4000) * 100));
-
-        const warBadge = isAdmin
-          ? `<button onclick="toggleWar('${r.id}', '${r.war_status}')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${
-              r.war_status === 'YES'
-                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30'
-                : 'bg-white/5 text-slate-400 border border-white/10 hover:bg-white/10'
-            }">${r.war_status === 'YES' ? '⚔️ ACTIVE' : 'STANDBY'}</button>`
-          : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold ${
-              r.war_status === 'YES'
-                ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                : 'bg-white/5 text-slate-400'
-            }">${r.war_status === 'YES' ? '⚔️ ACTIVE' : 'STANDBY'}</span>`;
-
-        const statusColors = {
-          APPROVED: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
-          REJECTED: "text-rose-400 bg-rose-500/10 border-rose-500/30",
-          PENDING: "text-amber-300 bg-amber-500/10 border-amber-500/30"
-        };
-
-        const proofCell = r.evidence_url
-          ? `<div class="flex items-center gap-2">
-              <a href="${r.evidence_url}" target="_blank" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${statusColors[r.evidence_status] || statusColors.PENDING} hover:opacity-80">
-                📎 ${r.evidence_status}
-              </a>
-              ${isAdmin ? `
-                <button onclick="setProofStatus('${r.id}','APPROVED')" title="Approve" class="w-6 h-6 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-xs">✔</button>
-                <button onclick="setProofStatus('${r.id}','REJECTED')" title="Reject" class="w-6 h-6 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-xs">✖</button>
-              ` : ""}
-            </div>`
-          : `<span class="text-slate-500 text-xs">—</span>`;
-
-        return `<tr class="hover:bg-white/[0.02] transition">
-          <td class="px-5 py-4">
-            <div class="font-bold text-slate-100">${r.ign}</div>
-            <div class="text-[11px] text-slate-500">${(r.email || "").split("@")[0]}</div>
-          </td>
-          <td class="px-5 py-4 w-48">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-bold text-amber-300">${hunts}</span>
-              <span class="text-slate-500">Goal 50</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full" style="width:${huntPct}%"></div>
-            </div>
-          </td>
-          <td class="px-5 py-4 w-48">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-bold text-emerald-300">${gf.toLocaleString()}</span>
-              <span class="text-slate-500">Goal 4k</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full" style="width:${gfPct}%"></div>
-            </div>
-          </td>
-          <td class="px-5 py-4">${warBadge}</td>
-          <td class="px-5 py-4">${proofCell}</td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-500">No guild records yet for ${weekSelect.value}. Submit stats above to populate.</td></tr>`;
+    function evaluatePlayer(r) {
+      const huntPass = (Number(r.hunting_l2) || 0) >= 50;
+      const fdgPass = (Number(r.gf_points) || 0) >= 4000;
+      const warPass = r.war_status === "YES";
+      const passedCount = (huntPass ? 1 : 0) + (fdgPass ? 1 : 0) + (warPass ? 1 : 0);
+      const isDefaulter = passedCount < 2 && !r.late_joiner;
+      const isKickCandidate = (Number(r.defaulter_streak) || 0) >= 2 || (isDefaulter && (Number(r.defaulter_streak) || 0) >= 1);
+      return { huntPass, fdgPass, warPass, passedCount, isDefaulter, isKickCandidate };
     }
 
+    function renderDashboard() {
+      let huntPassCount = 0, fdgPassCount = 0, allRounderCount = 0, defaulterCount = 0, lateCount = 0;
+      const allRounders = [];
+      const kickQueue = [];
+
+      records.forEach(r => {
+        const ev = evaluatePlayer(r);
+        if (ev.huntPass) huntPassCount++;
+        if (ev.fdgPass) fdgPassCount++;
+        if (r.late_joiner) lateCount++;
+        if (ev.passedCount === 3) {
+          allRounderCount++;
+          allRounders.push({ ...r, totalPowerScore: (Number(r.hunting_l2) || 0) * 50 + (Number(r.gf_points) || 0) });
+        }
+        if (ev.isDefaulter || ev.isKickCandidate) {
+          defaulterCount++;
+          kickQueue.push({ ...r, ...ev });
+        }
+      });
+
+      document.getElementById("kpiRoster").textContent = records.length;
+      document.getElementById("kpiLate").textContent = `${lateCount} mid-week joiners`;
+      document.getElementById("kpiHuntPass").textContent = huntPassCount;
+      document.getElementById("kpiFdgPass").textContent = fdgPassCount;
+      document.getElementById("kpiAllRounder").textContent = allRounderCount;
+      document.getElementById("kpiDefaulters").textContent = defaulterCount;
+
+      // Top 5 All-Rounders (3/3)
+      const medals = ["🥇", "🥈", "🥉", "4", "5"];
+      const top5 = allRounders.sort((a, b) => b.totalPowerScore - a.totalPowerScore).slice(0, 5);
+      document.getElementById("topAllRounders").innerHTML = top5.map((r, i) => `
+        <div class="flex items-center justify-between bg-slate-950/80 border border-amber-500/20 px-3.5 py-2.5 rounded-xl">
+          <div class="flex items-center gap-3">
+            <span class="w-6 text-center font-bold text-sm">${medals[i]}</span>
+            <div>
+              <div class="font-bold text-sm text-slate-100">${r.ign}</div>
+              <div class="text-[11px] text-slate-400">Hunt: ${r.hunting_l2} pts • FDG: ${Number(r.gf_points).toLocaleString()} pts • War: YES</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg">3/3 ★</span>
+        </div>
+      `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No 3/3 All-Rounders yet. Upload Hunting, FDG &amp; War reports.</p>`;
+
+      // Defaulter & Kick List Queue
+      kickQueue.sort((a, b) => (Number(b.defaulter_streak) || 0) - (Number(a.defaulter_streak) || 0) || a.passedCount - b.passedCount);
+      document.getElementById("kickQueueList").innerHTML = kickQueue.map(r => `
+        <div class="flex items-center justify-between bg-slate-950/80 border ${r.isKickCandidate ? 'border-rose-500/50' : 'border-amber-500/25'} px-3.5 py-2 rounded-xl text-xs">
+          <div>
+            <span class="font-bold text-slate-100">${r.ign}</span>
+            <span class="text-slate-500 ml-1">(${r.passedCount}/3)</span>
+            <div class="text-[10px] text-slate-400">Hunt: ${r.hunting_l2} • FDG: ${r.gf_points} • War: ${r.war_status}</div>
+          </div>
+          <span class="font-extrabold px-2.5 py-1 rounded-lg ${r.isKickCandidate ? 'bg-rose-600 text-white' : 'bg-amber-500/20 text-amber-300'}">
+            ${r.isKickCandidate ? '👢 KICK LIST' : '⚠️ DEFAULTER'}
+          </span>
+        </div>
+      `).join("") || `<p class="text-xs text-emerald-400 py-4 text-center">✔ Zero defaulters in current list.</p>`;
+
+      // Filter Table
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      let filtered = records.filter(r =>
+        (r.ign || "").toLowerCase().includes(q) || (r.igg_id || "").toLowerCase().includes(q)
+      );
+      if (activeFilter === "ALLROUNDER") filtered = filtered.filter(r => evaluatePlayer(r).passedCount === 3);
+      if (activeFilter === "DEFAULTER") filtered = filtered.filter(r => evaluatePlayer(r).isDefaulter);
+      if (activeFilter === "KICK") filtered = filtered.filter(r => evaluatePlayer(r).isKickCandidate);
+      if (activeFilter === "LATE") filtered = filtered.filter(r => r.late_joiner);
+
+      filtered.sort((a, b) => evaluatePlayer(b).passedCount - evaluatePlayer(a).passedCount || (Number(b.hunting_l2) || 0) - (Number(a.hunting_l2) || 0));
+
+      document.getElementById("rosterBody").innerHTML = filtered.map(r => {
+        const ev = evaluatePlayer(r);
+        const warBtn = isAdmin
+          ? `<button onclick="toggleWar('${r.id}', '${r.war_status}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${r.war_status === 'YES' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}">${r.war_status || 'NO'}</button>`
+          : `<span class="text-xs font-bold ${r.war_status === 'YES' ? 'text-emerald-400' : 'text-rose-400'}">${r.war_status || 'NO'}</span>`;
+
+        const lateBtn = isAdmin
+          ? `<button onclick="toggleLate('${r.id}', ${!!r.late_joiner})" class="mt-1 text-[10px] px-2 py-0.5 rounded ${r.late_joiner ? 'bg-sky-500/20 text-sky-300' : 'bg-white/5 text-slate-500'}">${r.late_joiner ? '🆕 New/Rejoin (Exempt)' : 'Mark New/Rejoin'}</button>`
+          : (r.late_joiner ? `<span class="text-[10px] text-sky-400 block">🆕 New/Rejoin</span>` : "");
+
+        let statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300">✅ SAFE (${ev.passedCount}/3)</span>`;
+        if (ev.passedCount === 3) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">👑 ALL-ROUNDER</span>`;
+        else if (r.late_joiner) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300">🛡️ NEW JOINER</span>`;
+        else if (ev.isKickCandidate) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-600 text-white">👢 KICK LIST</span>`;
+        else if (ev.isDefaulter) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">⚠️ DEFAULTER</span>`;
+
+        return `<tr class="hover:bg-white/[0.02]">
+          <td class="px-4 py-3">
+            <div class="font-bold text-slate-100">${r.ign}</div>
+            <div class="text-[10px] text-slate-500">${r.igg_id ? 'ID: ' + r.igg_id : ''}</div>
+            ${lateBtn}
+          </td>
+          <td class="px-4 py-3 font-bold ${ev.huntPass ? 'text-emerald-400' : 'text-rose-400'}">${r.hunting_l2 || 0} pts</td>
+          <td class="px-4 py-3 font-bold ${ev.fdgPass ? 'text-emerald-400' : 'text-rose-400'}">${(Number(r.gf_points) || 0).toLocaleString()} pts</td>
+          <td class="px-4 py-3">${warBtn}</td>
+          <td class="px-4 py-3 font-extrabold text-slate-200">${ev.passedCount} / 3</td>
+          <td class="px-4 py-3">${statusBadge}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="6" class="px-4 py-8 text-center text-xs text-slate-500">No records for ${weekSelect.value}.</td></tr>`;
+    }
+
+    // Member Form Submit
     document.getElementById("memberForm").onsubmit = async (e) => {
       e.preventDefault();
       const ign = document.getElementById("ignInput").value.trim();
@@ -689,18 +541,16 @@
 
       let evidence_url = null;
       if (file) {
-        if (file.size > 15 * 1024 * 1024) return alert("Keep uploads under 15 MB.");
+        if (file.size > 25 * 1024 * 1024) return alert("Keep file under 25 MB.");
         const path = `${weekSelect.value}/${Date.now()}_${file.name}`;
         const { error: upErr } = await sb.storage.from("evidence").upload(path, file);
-        if (upErr) {
-          alert("Upload failed: " + upErr.message);
-          return;
+        if (!upErr) {
+          const { data: pub } = sb.storage.from("evidence").getPublicUrl(path);
+          evidence_url = pub.publicUrl;
         }
-        const { data: pub } = sb.storage.from("evidence").getPublicUrl(path);
-        evidence_url = pub.publicUrl;
       }
 
-      const payload = {
+      const { error } = await sb.from("guild_records").upsert({
         week_id: weekSelect.value,
         user_id: currentUser.id,
         email: currentUser.email,
@@ -708,12 +558,10 @@
         hunting_l2,
         gf_points,
         ...(evidence_url ? { evidence_url, evidence_status: "PENDING" } : {})
-      };
+      }, { onConflict: "week_id,ign" });
 
-      const { error } = await sb.from("guild_records").upsert(payload, { onConflict: "week_id,ign" });
-      if (error) {
-        alert("Save failed: " + error.message);
-      } else {
+      if (error) alert(error.message);
+      else {
         const toast = document.getElementById("saveToast");
         toast.classList.remove("hidden");
         setTimeout(() => toast.classList.add("hidden"), 3000);
@@ -723,39 +571,146 @@
 
     window.toggleWar = async (id, current) => {
       if (!isAdmin) return;
-      const next = current === "YES" ? "NO" : "YES";
-      const { error } = await sb.from("guild_records").update({ war_status: next }).eq("id", id);
-      if (error) alert(error.message);
+      await sb.from("guild_records").update({ war_status: current === "YES" ? "NO" : "YES" }).eq("id", id);
       await loadRecords();
     };
 
-    window.setProofStatus = async (id, status) => {
+    window.toggleLate = async (id, current) => {
       if (!isAdmin) return;
-      const { error } = await sb.from("guild_records").update({ evidence_status: status }).eq("id", id);
-      if (error) alert(error.message);
+      await sb.from("guild_records").update({ late_joiner: !current }).eq("id", id);
       await loadRecords();
     };
 
+    // 1. LordsBot Hunting Excel Upload (User ID, Name, Points (Hunt), First Hunt Time, Repeat Defaulter Carryover)
     document.getElementById("excelUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
       const buf = await e.target.files[0].arrayBuffer();
       const wb = XLSX.read(buf);
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-      let count = 0;
+
+      // Determine cycle start time from row 0 (Total row) if present
+      const totalRow = rows.find(r => Number(r["User ID"]) === 0 && String(r.Name).toLowerCase() === "total");
+      const cycleStart = totalRow && totalRow["First Hunt Time"] ? new Date(totalRow["First Hunt Time"]) : null;
+
+      // Map existing records by igg_id or ign to carry over defaulter streaks across leaves/rejoins
+      const existingById = new Map();
+      const existingByIgn = new Map();
+      records.forEach(r => {
+        if (r.igg_id) existingById.set(String(r.igg_id), r);
+        existingByIgn.set(String(r.ign).toLowerCase(), r);
+      });
+
+      let imported = 0;
       for (const row of rows) {
-        const ign = String(row.IGN || row.Name || row.Player || "").trim();
-        const hunting_l2 = Number(row.L2 ?? row.Hunting ?? row.Hunts ?? 0);
-        if (!ign) continue;
-        const { error } = await sb.from("guild_records").upsert(
-          { week_id: weekSelect.value, user_id: currentUser.id, email: currentUser.email, ign, hunting_l2 },
-          { onConflict: "week_id,ign" }
-        );
-        if (!error) count++;
+        const userId = String(row["User ID"] ?? "").trim();
+        const ign = String(row.Name ?? row.IGN ?? "").trim();
+        if (!ign || userId === "0" || ign.toLowerCase() === "total" || ign.toLowerCase() === "anonymous") continue;
+
+        // Calculate exact LordsBot Hunt Points (L2*1 + L3*3 + L4*10 + L5*15) or read Points (Hunt)
+        const calcPts = (Number(row["L2 (Hunt)"]) || 0) * 1 +
+                        (Number(row["L3 (Hunt)"]) || 0) * 3 +
+                        (Number(row["L4 (Hunt)"]) || 0) * 10 +
+                        (Number(row["L5 (Hunt)"]) || 0) * 15;
+        const hunting_l2 = row["Points (Hunt)"] !== undefined ? Number(row["Points (Hunt)"]) : (calcPts || Number(row.L2 ?? row.Hunting ?? 0));
+
+        const firstHuntStr = String(row["First Hunt Time"] ?? "").trim();
+        const lastHuntStr = String(row["Last Hunt Time"] ?? "").trim();
+
+        // Auto-flag mid-cycle joiner if first hunt is > 48 hours after cycle start
+        let late_joiner = false;
+        if (cycleStart && firstHuntStr && firstHuntStr !== "00:00:00") {
+          const fh = new Date(firstHuntStr);
+          if (!isNaN(fh) && (fh - cycleStart) > 48 * 3600 * 1000) late_joiner = true;
+        }
+
+        const prev = (userId && existingById.get(userId)) || existingByIgn.get(ign.toLowerCase());
+        const prevStreak = prev ? (Number(prev.defaulter_streak) || 0) : 0;
+        const newStreak = (hunting_l2 < 50 && !late_joiner) ? prevStreak + 1 : 0;
+
+        const { error } = await sb.from("guild_records").upsert({
+          week_id: weekSelect.value,
+          user_id: currentUser.id,
+          email: currentUser.email,
+          igg_id: userId || null,
+          ign,
+          hunting_l2,
+          first_hunt_time: firstHuntStr,
+          last_hunt_time: lastHuntStr,
+          late_joiner,
+          defaulter_streak: newStreak
+        }, { onConflict: "week_id,ign" });
+
+        if (!error) imported++;
       }
-      alert(`Imported ${count} hunting records.`);
+      alert(`Imported ${imported} players from LordsBot Hunting Report. Repeat defaulters escalated to Kick List.`);
       await loadRecords();
     };
 
+    // 2. AI OCR Scanner for FDG Recording / Screenshot (>= 4,000 pts detection)
+    document.getElementById("fdgVideoUpload").onchange = async (e) => {
+      if (!isAdmin || !e.target.files[0]) return;
+      const file = e.target.files[0];
+      const statusEl = document.getElementById("aiScanStatus");
+      statusEl.textContent = "⏳ AI scanning frames for player names & FDG points...";
+
+      const frames = [];
+      if (file.type.startsWith("image/")) {
+        frames.push(URL.createObjectURL(file));
+      } else if (file.type.startsWith("video/")) {
+        const video = document.createElement("video");
+        video.src = URL.createObjectURL(file);
+        video.muted = true;
+        await new Promise(res => { video.onloadedmetadata = res; });
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+
+        // Sample up to 6 frames across the recording
+        const step = Math.max(1, video.duration / 6);
+        for (let t = 0.5; t < video.duration; t += step) {
+          video.currentTime = t;
+          await new Promise(res => { video.onseeked = res; });
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          frames.push(canvas.toDataURL("image/png"));
+        }
+      }
+
+      let combinedText = "";
+      for (let i = 0; i < frames.length; i++) {
+        statusEl.textContent = `🔍 AI OCR reading frame ${i + 1} of ${frames.length}...`;
+        const { data: { text } } = await Tesseract.recognize(frames[i], "eng");
+        combinedText += "\n" + text;
+      }
+
+      // Match known roster IGNs against nearby numbers in OCR output
+      let matched = 0;
+      const lines = combinedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      for (const r of records) {
+        const cleanIgn = r.ign.toLowerCase().replace(/\s+/g, "");
+        if (cleanIgn.length < 3) continue;
+        for (let i = 0; i < lines.length; i++) {
+          const lineNorm = lines[i].toLowerCase().replace(/\s+/g, "");
+          if (lineNorm.includes(cleanIgn)) {
+            const windowText = [lines[i], lines[i + 1] || ""].join(" ");
+            const nums = (windowText.match(/\d[\d,\.]{2,6}/g) || [])
+              .map(n => parseInt(n.replace(/[^\d]/g, ""), 10))
+              .filter(n => n >= 100 && n <= 25000);
+            if (nums.length) {
+              const bestScore = Math.max(...nums);
+              await sb.from("guild_records").update({ gf_points: bestScore }).eq("id", r.id);
+              matched++;
+              break;
+            }
+          }
+        }
+      }
+
+      statusEl.textContent = `✔ AI Scan Complete: Updated FDG points for ${matched} players.`;
+      await loadRecords();
+    };
+
+    // 3. War Notepad Upload
     document.getElementById("warTxtUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
       const text = await e.target.files[0].text();
@@ -771,41 +726,43 @@
         );
         if (!error) count++;
       }
-      alert(`Updated ${count} war attendance statuses.`);
+      alert(`Updated War status for ${count} players.`);
       await loadRecords();
     };
 
+    // Export Compliance & Kick CSV
     document.getElementById("exportDay8Btn").onclick = () => {
-      if (!records.length) {
-        alert("No records found for " + weekSelect.value + " to export.");
-        return;
-      }
-      const header = ["Season", "IGN", "Email", "Hunting_L2", "GF_Points", "War_Active", "Proof_Status"];
+      if (!records.length) return alert("No records to export.");
+      const header = ["Season", "User_ID", "IGN", "Hunt_Points", "FDG_Points", "War", "Passed_Count", "New_Or_Rejoin", "Status"];
       const csvRows = [header.join(",")];
       records.forEach(r => {
-        const safeIgn = `"${String(r.ign || "").replace(/"/g, '""')}"`;
+        const ev = evaluatePlayer(r);
+        let status = `SAFE (${ev.passedCount}/3)`;
+        if (ev.passedCount === 3) status = "TOP ALL-ROUNDER (3/3)";
+        else if (r.late_joiner) status = "NEW JOINER / REJOIN (EXEMPT)";
+        else if (ev.isKickCandidate) status = "KICK LIST";
+        else if (ev.isDefaulter) status = "DEFAULTER";
+
         csvRows.push([
           r.week_id,
-          safeIgn,
-          r.email || "",
+          r.igg_id || "",
+          `"${String(r.ign || "").replace(/"/g, '""')}"`,
           Number(r.hunting_l2) || 0,
           Number(r.gf_points) || 0,
           r.war_status || "NO",
-          r.evidence_status || "NONE"
+          `${ev.passedCount}/3`,
+          r.late_joiner ? "YES" : "NO",
+          status
         ].join(","));
       });
       const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.style.display = "none";
       a.href = url;
-      a.download = `Citadel_Season_Report_${weekSelect.value}.csv`;
+      a.download = `Guild_Compliance_Kick_Report_${weekSelect.value}.csv`;
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 200);
+      document.body.removeChild(a);
     };
   </script>
 </body>
