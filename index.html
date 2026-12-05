@@ -581,69 +581,98 @@
       await loadRecords();
     };
 
-    // 1. LordsBot Hunting Excel Upload (User ID, Name, Points (Hunt), First Hunt Time, Repeat Defaulter Carryover)
+    // Helper to safely parse Excel Date objects or strings
+    function parseExcelDate(val) {
+      if (!val) return null;
+      if (val instanceof Date && !isNaN(val)) return val;
+      const str = String(val).trim();
+      if (!str || str === "00:00:00") return null;
+      const d = new Date(str);
+      return isNaN(d) ? null : d;
+    }
+
+    // 1. Fast Batch LordsBot Hunting Excel Upload
     document.getElementById("excelUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
-      const buf = await e.target.files[0].arrayBuffer();
-      const wb = XLSX.read(buf);
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      try {
+        const buf = await e.target.files[0].arrayBuffer();
+        const wb = XLSX.read(buf, { cellDates: true });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
 
-      // Determine cycle start time from row 0 (Total row) if present
-      const totalRow = rows.find(r => Number(r["User ID"]) === 0 && String(r.Name).toLowerCase() === "total");
-      const cycleStart = totalRow && totalRow["First Hunt Time"] ? new Date(totalRow["First Hunt Time"]) : null;
+        const totalRow = rows.find(r => Number(r["User ID"]) === 0 && String(r.Name).trim().toLowerCase() === "total");
+        const cycleStart = totalRow ? parseExcelDate(totalRow["First Hunt Time"]) : null;
 
-      // Map existing records by igg_id or ign to carry over defaulter streaks across leaves/rejoins
-      const existingById = new Map();
-      const existingByIgn = new Map();
-      records.forEach(r => {
-        if (r.igg_id) existingById.set(String(r.igg_id), r);
-        existingByIgn.set(String(r.ign).toLowerCase(), r);
-      });
+        const existingById = new Map();
+        const existingByIgn = new Map();
+        records.forEach(r => {
+          if (r.igg_id) existingById.set(String(r.igg_id), r);
+          if (r.ign) existingByIgn.set(String(r.ign).trim().toLowerCase(), r);
+        });
 
-      let imported = 0;
-      for (const row of rows) {
-        const userId = String(row["User ID"] ?? "").trim();
-        const ign = String(row.Name ?? row.IGN ?? "").trim();
-        if (!ign || userId === "0" || ign.toLowerCase() === "total" || ign.toLowerCase() === "anonymous") continue;
+        const batchMap = new Map();
 
-        // Calculate exact LordsBot Hunt Points (L2*1 + L3*3 + L4*10 + L5*15) or read Points (Hunt)
-        const calcPts = (Number(row["L2 (Hunt)"]) || 0) * 1 +
-                        (Number(row["L3 (Hunt)"]) || 0) * 3 +
-                        (Number(row["L4 (Hunt)"]) || 0) * 10 +
-                        (Number(row["L5 (Hunt)"]) || 0) * 15;
-        const hunting_l2 = row["Points (Hunt)"] !== undefined ? Number(row["Points (Hunt)"]) : (calcPts || Number(row.L2 ?? row.Hunting ?? 0));
+        for (const row of rows) {
+          const userId = String(row["User ID"] ?? "").trim();
+          const ign = String(row.Name ?? row.IGN ?? "").trim();
+          if (!ign || userId === "0" || ign.toLowerCase() === "total" || ign.toLowerCase() === "anonymous") continue;
 
-        const firstHuntStr = String(row["First Hunt Time"] ?? "").trim();
-        const lastHuntStr = String(row["Last Hunt Time"] ?? "").trim();
+          const calcPts = (Number(row["L2 (Hunt)"]) || 0) * 1 +
+                          (Number(row["L3 (Hunt)"]) || 0) * 3 +
+                          (Number(row["L4 (Hunt)"]) || 0) * 10 +
+                          (Number(row["L5 (Hunt)"]) || 0) * 15;
+          const hunting_l2 = row["Points (Hunt)"] !== "" && row["Points (Hunt)"] !== undefined
+            ? Number(row["Points (Hunt)"])
+            : calcPts;
 
-        // Auto-flag mid-cycle joiner if first hunt is > 48 hours after cycle start
-        let late_joiner = false;
-        if (cycleStart && firstHuntStr && firstHuntStr !== "00:00:00") {
-          const fh = new Date(firstHuntStr);
-          if (!isNaN(fh) && (fh - cycleStart) > 48 * 3600 * 1000) late_joiner = true;
+          const fhDate = parseExcelDate(row["First Hunt Time"]);
+          const lhDate = parseExcelDate(row["Last Hunt Time"]);
+          const firstHuntStr = fhDate ? fhDate.toISOString().replace("T", " ").slice(0, 19) : "00:00:00";
+          const lastHuntStr = lhDate ? lhDate.toISOString().replace("T", " ").slice(0, 19) : "00:00:00";
+
+          let late_joiner = false;
+          if (cycleStart && fhDate && (fhDate - cycleStart) > 48 * 3600 * 1000) {
+            late_joiner = true;
+          }
+
+          const prev = (userId && existingById.get(userId)) || existingByIgn.get(ign.toLowerCase());
+          const prevStreak = prev ? (Number(prev.defaulter_streak) || 0) : 0;
+          const newStreak = (hunting_l2 < 50 && !late_joiner) ? prevStreak + 1 : 0;
+
+          batchMap.set(ign.toLowerCase(), {
+            week_id: weekSelect.value,
+            user_id: currentUser.id,
+            email: currentUser.email,
+            igg_id: userId || null,
+            ign,
+            hunting_l2,
+            gf_points: prev ? (Number(prev.gf_points) || 0) : 0,
+            war_status: prev ? (prev.war_status || "NO") : "NO",
+            first_hunt_time: firstHuntStr,
+            last_hunt_time: lastHuntStr,
+            late_joiner,
+            defaulter_streak: newStreak
+          });
         }
 
-        const prev = (userId && existingById.get(userId)) || existingByIgn.get(ign.toLowerCase());
-        const prevStreak = prev ? (Number(prev.defaulter_streak) || 0) : 0;
-        const newStreak = (hunting_l2 < 50 && !late_joiner) ? prevStreak + 1 : 0;
+        const payload = Array.from(batchMap.values());
+        if (!payload.length) {
+          alert("No player rows found in Excel. Make sure columns 'User ID', 'Name', and 'Points (Hunt)' exist.");
+          return;
+        }
 
-        const { error } = await sb.from("guild_records").upsert({
-          week_id: weekSelect.value,
-          user_id: currentUser.id,
-          email: currentUser.email,
-          igg_id: userId || null,
-          ign,
-          hunting_l2,
-          first_hunt_time: firstHuntStr,
-          last_hunt_time: lastHuntStr,
-          late_joiner,
-          defaulter_streak: newStreak
-        }, { onConflict: "week_id,ign" });
+        const { error } = await sb.from("guild_records").upsert(payload, { onConflict: "week_id,ign" });
+        if (error) {
+          alert("Excel Import Error: " + error.message);
+          return;
+        }
 
-        if (!error) imported++;
+        alert(`✔ Imported all ${payload.length} players in 1 batch! (${payload.filter(p => p.hunting_l2 >= 50).length} passed ≥50 pts)`);
+        await loadRecords();
+      } catch (err) {
+        alert("Failed to read Excel file: " + err.message);
+      } finally {
+        e.target.value = "";
       }
-      alert(`Imported ${imported} players from LordsBot Hunting Report. Repeat defaulters escalated to Kick List.`);
-      await loadRecords();
     };
 
     // 2. AI OCR Scanner for FDG Recording / Screenshot (>= 4,000 pts detection)
@@ -666,7 +695,6 @@
         canvas.height = video.videoHeight;
         const ctx = canvas.getContext("2d");
 
-        // Sample up to 6 frames across the recording
         const step = Math.max(1, video.duration / 6);
         for (let t = 0.5; t < video.duration; t += step) {
           video.currentTime = t;
@@ -683,7 +711,6 @@
         combinedText += "\n" + text;
       }
 
-      // Match known roster IGNs against nearby numbers in OCR output
       let matched = 0;
       const lines = combinedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       for (const r of records) {
