@@ -72,8 +72,8 @@
           <h1 class="font-display text-base sm:text-lg font-black tracking-wider bg-gradient-to-r from-amber-200 via-amber-400 to-rose-300 bg-clip-text text-transparent">
             CITADEL WAR ROOM
           </h1>
-          <div class="text-[10px] text-emerald-400 font-semibold uppercase tracking-widest">
-            2/3 Compliance • Top 5 All-Rounders • Kick Engine
+          <div id="modeSubtitle" class="text-[10px] text-emerald-400 font-semibold uppercase tracking-widest">
+            Weekly Mode: Hunt (≥50) + War • FDG Off
           </div>
         </div>
       </div>
@@ -95,7 +95,7 @@
         Lords Mobile <span class="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 bg-clip-text text-transparent">Guild Command</span>
       </h2>
       <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
-        Automated LordsBot Hunting Point evaluation (≥50 pts), AI FDG Video/Screenshot scanner (≥4,000 pts), War attendance tracking, Top 5 All-Rounders, and Kick List automation.
+        Report-synced Guild Roster, LordsBot Hunting evaluation (≥50 pts), War attendance, optional 3-week FDG scanner (≥4,000 pts), Top 5 All-Rounders, and Kick Engine.
       </p>
       <button onclick="document.getElementById('loginBtn').click()" class="btn-citadel text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-base">
         Sign in with Google ⚔️
@@ -106,43 +106,43 @@
     <div id="appContent" class="hidden space-y-8">
 
       <!-- KPI Telemetry Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="glass-panel rounded-2xl p-4">
-          <div class="text-[11px] font-bold text-slate-400 uppercase">Tracked Roster</div>
+          <div class="text-[11px] font-bold text-slate-400 uppercase">Active Roster</div>
           <div id="kpiRoster" class="text-2xl font-black text-white mt-1">0</div>
-          <div id="kpiLate" class="text-[11px] text-sky-400 mt-1">0 mid-week joiners</div>
+          <div id="kpiLate" class="text-[11px] text-sky-400 mt-1">0 new joiners</div>
         </div>
         <div class="glass-panel rounded-2xl p-4">
           <div class="text-[11px] font-bold text-amber-400 uppercase">Hunt Passed (≥50)</div>
           <div id="kpiHuntPass" class="text-2xl font-black text-amber-400 mt-1">0</div>
           <div class="text-[11px] text-slate-400 mt-1">L2×1 L3×3 L4×10 L5×15</div>
         </div>
-        <div class="glass-panel rounded-2xl p-4">
+        <div id="kpiFdgCard" class="hidden glass-panel rounded-2xl p-4">
           <div class="text-[11px] font-bold text-emerald-400 uppercase">FDG Passed (≥4k)</div>
           <div id="kpiFdgPass" class="text-2xl font-black text-emerald-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Verified ≥4,000 pts</div>
+          <div class="text-[11px] text-slate-400 mt-1">3-Week FDG Event Active</div>
         </div>
         <div class="glass-panel rounded-2xl p-4">
-          <div class="text-[11px] font-bold text-purple-400 uppercase">3/3 All-Rounders</div>
+          <div class="text-[11px] font-bold text-purple-400 uppercase">All-Rounders</div>
           <div id="kpiAllRounder" class="text-2xl font-black text-purple-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Hunt + FDG + War</div>
+          <div id="kpiAllRounderSub" class="text-[11px] text-slate-400 mt-1">Hunt + War Done</div>
         </div>
         <div class="glass-panel rounded-2xl p-4">
           <div class="text-[11px] font-bold text-rose-400 uppercase">Defaulters / Kick</div>
           <div id="kpiDefaulters" class="text-2xl font-black text-rose-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Below 2/3 minimum</div>
+          <div id="kpiLeftCount" class="text-[11px] text-slate-400 mt-1">0 left/kicked last sync</div>
         </div>
       </div>
 
-      <!-- Top 5 All-Rounders (3/3) & Kick List Watch -->
+      <!-- Top 5 All-Rounders & Kick List Watch -->
       <div class="grid lg:grid-cols-2 gap-6">
         <div class="glass-panel gold-rim rounded-2xl p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-xl hero-float">👑</div>
               <div>
-                <h2 class="font-display text-sm font-extrabold text-amber-300 tracking-wider uppercase">Top 5 All-Rounders (3/3 Done)</h2>
-                <p class="text-[11px] text-slate-400">Passed Hunting (≥50) + FDG (≥4,000) + War (YES)</p>
+                <h2 class="font-display text-sm font-extrabold text-amber-300 tracking-wider uppercase">Top 5 All-Rounders</h2>
+                <p id="topSub" class="text-[11px] text-slate-400">Passed Hunting (≥50) + War (YES)</p>
               </div>
             </div>
           </div>
@@ -155,7 +155,7 @@
               <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-xl">👢</div>
               <div>
                 <h2 class="font-display text-sm font-extrabold text-rose-400 tracking-wider uppercase">Defaulter &amp; Next-List Kick Queue</h2>
-                <p class="text-[11px] text-slate-400">Failed 2/3 minimum • Auto-flagged for kick on next list</p>
+                <p class="text-[11px] text-slate-400">Failed weekly minimum • Auto-flagged for kick on next list</p>
               </div>
             </div>
           </div>
@@ -168,7 +168,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
             <h2 class="font-display text-base font-bold text-white tracking-wide">⚡ Member Submission &amp; Proof Upload</h2>
-            <p class="text-xs text-slate-400">Submit your IGN, Hunting Points, FDG Points, or upload your FDG screenshot/recording.</p>
+            <p class="text-xs text-slate-400">Submit your IGN, Hunting Points, or upload FDG screenshot/recording during FDG weeks.</p>
           </div>
           <span id="saveToast" class="hidden text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-1.5 rounded-full">
             ✔ Synced to Citadel
@@ -184,11 +184,11 @@
             <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Hunting Points (≥50)</label>
             <input id="huntInput" type="number" min="0" required value="0" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
-          <div>
+          <div id="memberFdgPtsBox" class="hidden">
             <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">FDG Points (≥4,000)</label>
-            <input id="gfInput" type="number" min="0" required value="0" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+            <input id="gfInput" type="number" min="0" value="0" class="w-full bg-slate-950/90 border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
           </div>
-          <div>
+          <div id="memberFdgFileBox" class="hidden">
             <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">FDG Video / Pic (&lt;25MB)</label>
             <input id="proofFile" type="file" accept="image/*,video/*" class="w-full text-xs text-slate-400 file:mr-2 file:bg-white/10 file:text-slate-200 file:border-0 file:px-3 file:py-2 file:rounded-lg" />
           </div>
@@ -203,11 +203,18 @@
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-400 uppercase tracking-wider">
               <span>👑</span> R4 / R5 Automated Leadership Console
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Upload LordsBot Excel, AI-scan FDG Video Recordings for 4,000+ pts, upload War Notepad, and export Kick/All-Rounder CSV.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Upload LordsBot Excel to sync the active roster (removes left/kicked players, flags new joiners) + War Notepad.</p>
           </div>
-          <button id="exportDay8Btn" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
-            📊 Export Full Compliance &amp; Kick CSV
-          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- 3-Week FDG Toggle Switch -->
+            <label class="inline-flex items-center gap-2.5 bg-slate-950/90 border border-emerald-500/35 px-3.5 py-2 rounded-xl cursor-pointer select-none">
+              <input id="fdgToggle" type="checkbox" class="w-4 h-4 accent-emerald-400 rounded" />
+              <span class="text-xs font-bold text-emerald-300">FDG Active This Week (Every 3 Wks)</span>
+            </label>
+            <button id="exportDay8Btn" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+              📊 Export Compliance &amp; Kick CSV
+            </button>
+          </div>
         </div>
 
         <!-- Dynamic Admin Gmail Access -->
@@ -222,28 +229,28 @@
           <div id="adminListChips" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- 3 Automated File Importers -->
-        <div class="grid md:grid-cols-3 gap-4">
-          <!-- 1. LordsBot Hunting Excel -->
+        <!-- Automated File Importers -->
+        <div id="importerGrid" class="grid md:grid-cols-2 gap-4">
+          <!-- 1. LordsBot Hunting Excel (Master Roster Sync) -->
           <div class="bg-slate-950/80 border border-amber-500/20 rounded-xl p-4">
-            <label class="block text-xs font-bold text-amber-300 mb-1">1. LordsBot Hunting Report (.xlsx)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Reads <code>User ID</code>, <code>Name</code>, <code>Points (Hunt)</code> (≥50 pass), and detects late joiners via <code>First Hunt Time</code>.</p>
+            <label class="block text-xs font-bold text-amber-300 mb-1">1. LordsBot Hunting Report (.xlsx) — Roster Sync</label>
+            <p class="text-[11px] text-slate-400 mb-3">Updates server roster from report: missing players = <strong>Left/Kicked (removed)</strong>, unseen User IDs = <strong>🆕 New Joiner</strong>.</p>
             <input id="excelUpload" type="file" accept=".xlsx,.xls,.csv" class="text-xs text-slate-300 file:bg-amber-500/20 file:text-amber-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
 
-          <!-- 2. AI FDG Video / Screenshot Scanner -->
-          <div class="bg-slate-950/80 border border-emerald-500/20 rounded-xl p-4">
-            <label class="block text-xs font-bold text-emerald-300 mb-1">2. AI FDG Recording / Pic Scanner</label>
+          <!-- 2. War Attendance Notepad -->
+          <div class="bg-slate-950/80 border border-rose-500/20 rounded-xl p-4">
+            <label class="block text-xs font-bold text-rose-300 mb-1">2. War Attendance Notepad (.txt)</label>
+            <p class="text-[11px] text-slate-400 mb-3">Format per line: <code>PlayerName - YES</code> or <code>PlayerName - NO</code></p>
+            <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
+          </div>
+
+          <!-- 3. Optional AI FDG Video / Screenshot Scanner (Visible only when FDG Toggle is ON) -->
+          <div id="adminFdgBox" class="hidden bg-slate-950/80 border border-emerald-500/30 rounded-xl p-4 md:col-span-2">
+            <label class="block text-xs font-bold text-emerald-300 mb-1">3. AI FDG Recording / Screenshot Scanner (3-Week Event)</label>
             <p class="text-[11px] text-slate-400 mb-3">Scans uploaded FDG video frames or screenshots via OCR to auto-detect who hit <strong>≥4,000 pts</strong>.</p>
             <input id="fdgVideoUpload" type="file" accept="video/*,image/*" class="text-xs text-slate-300 file:bg-emerald-500/20 file:text-emerald-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
             <div id="aiScanStatus" class="text-[11px] text-emerald-300 mt-2 font-medium"></div>
-          </div>
-
-          <!-- 3. War Attendance Notepad -->
-          <div class="bg-slate-950/80 border border-rose-500/20 rounded-xl p-4">
-            <label class="block text-xs font-bold text-rose-300 mb-1">3. War Attendance Notepad (.txt)</label>
-            <p class="text-[11px] text-slate-400 mb-3">Format per line: <code>PlayerName - YES</code> or <code>PlayerName - NO</code></p>
-            <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
         </div>
       </section>
@@ -252,18 +259,18 @@
       <section class="glass-panel rounded-2xl overflow-hidden">
         <div class="p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="font-display text-base font-bold text-white tracking-wide">📋 Guild 2/3 Rule &amp; Kick Status Ledger</h2>
-            <p class="text-xs text-slate-400">Tracks Hunting Points (≥50), FDG Points (≥4,000), War (YES/NO), Late Joiners, and Repeat Kick Flags</p>
+            <h2 class="font-display text-base font-bold text-white tracking-wide">📋 Active Guild Roster &amp; Kick Status Ledger</h2>
+            <p id="tableSub" class="text-xs text-slate-400">Synced strictly to latest LordsBot report • Tracks Hunting (≥50), War (YES/NO), New Joiners &amp; Kick Flags</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <input id="searchInput" type="text" placeholder="Search IGN or User ID..." class="bg-slate-950/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500" />
             <div class="flex bg-slate-950/90 p-1 rounded-xl border border-white/10 text-xs">
               <button data-filter="ALL" class="filter-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">All</button>
-              <button data-filter="ALLROUNDER" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">3/3 Stars</button>
+              <button data-filter="ALLROUNDER" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Stars</button>
               <button data-filter="DEFAULTER" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Defaulters</button>
               <button data-filter="KICK" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Kick List</button>
-              <button data-filter="LATE" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">New/Rejoin</button>
+              <button data-filter="LATE" class="filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">New Joiners</button>
             </div>
           </div>
         </div>
@@ -274,7 +281,7 @@
               <tr>
                 <th class="px-4 py-3.5">Player (IGN / ID)</th>
                 <th class="px-4 py-3.5">Hunt Pts (≥50)</th>
-                <th class="px-4 py-3.5">FDG Pts (≥4,000)</th>
+                <th id="thFdg" class="hidden px-4 py-3.5">FDG Pts (≥4,000)</th>
                 <th class="px-4 py-3.5">War</th>
                 <th class="px-4 py-3.5">Score</th>
                 <th class="px-4 py-3.5">Status / Kick Action</th>
@@ -326,20 +333,54 @@
     let adminEmails = [...FALLBACK_ADMINS];
     let records = [];
     let activeFilter = "ALL";
+    let lastRemovedCount = 0;
 
     const weekSelect = document.getElementById("weekSelect");
+    const weeks = ["2026-W48", "2026-W49", "2026-W50", "2026-W51", "2026-W52"];
     const currentWeek = "2026-W49";
-    ["2026-W48", "2026-W49", "2026-W50", "2026-W51"].forEach(w => {
+    weeks.forEach(w => {
       const opt = document.createElement("option");
       opt.value = w; opt.textContent = `Season ${w}`;
       if (w === currentWeek) opt.selected = true;
       weekSelect.appendChild(opt);
     });
 
+    function isFdgActive() {
+      return localStorage.getItem(`fdg_active_${weekSelect.value}`) === "true";
+    }
+
+    function syncFdgModeUI() {
+      const active = isFdgActive();
+      const toggle = document.getElementById("fdgToggle");
+      if (toggle) toggle.checked = active;
+
+      document.getElementById("modeSubtitle").textContent = active
+        ? "3-Week FDG Mode: 2/3 Required (Hunt + FDG + War)"
+        : "Weekly Mode: Hunt (≥50) + War • FDG Off";
+      document.getElementById("kpiFdgCard").classList.toggle("hidden", !active);
+      document.getElementById("kpiGrid").className = active
+        ? "grid grid-cols-2 lg:grid-cols-5 gap-4"
+        : "grid grid-cols-2 lg:grid-cols-4 gap-4";
+      document.getElementById("kpiAllRounderSub").textContent = active ? "Hunt + FDG + War (3/3)" : "Hunt + War (2/2)";
+      document.getElementById("topSub").textContent = active
+        ? "Passed Hunting (≥50) + FDG (≥4,000) + War (YES)"
+        : "Passed Hunting (≥50) + War (YES)";
+      document.getElementById("memberFdgPtsBox").classList.toggle("hidden", !active);
+      document.getElementById("memberFdgFileBox").classList.toggle("hidden", !active);
+      document.getElementById("adminFdgBox").classList.toggle("hidden", !active);
+      document.getElementById("thFdg").classList.toggle("hidden", !active);
+    }
+
+    document.getElementById("fdgToggle").onchange = (e) => {
+      localStorage.setItem(`fdg_active_${weekSelect.value}`, e.target.checked ? "true" : "false");
+      syncFdgModeUI();
+      renderDashboard();
+    };
+
     document.getElementById("loginBtn").onclick = () =>
       sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
     document.getElementById("logoutBtn").onclick = () => sb.auth.signOut();
-    weekSelect.onchange = () => loadRecords();
+    weekSelect.onchange = () => { syncFdgModeUI(); loadRecords(); };
     document.getElementById("searchInput").oninput = () => renderDashboard();
 
     document.querySelectorAll(".filter-btn").forEach(btn => {
@@ -357,6 +398,7 @@
         await loadAdmins();
         isAdmin = adminEmails.includes(currentUser.email.toLowerCase());
         updateUIAuth();
+        syncFdgModeUI();
         await loadRecords();
       } else {
         isAdmin = false;
@@ -421,16 +463,23 @@
     }
 
     function evaluatePlayer(r) {
+      const fdgOn = isFdgActive();
       const huntPass = (Number(r.hunting_l2) || 0) >= 50;
       const fdgPass = (Number(r.gf_points) || 0) >= 4000;
       const warPass = r.war_status === "YES";
-      const passedCount = (huntPass ? 1 : 0) + (fdgPass ? 1 : 0) + (warPass ? 1 : 0);
-      const isDefaulter = passedCount < 2 && !r.late_joiner;
+
+      const maxChecks = fdgOn ? 3 : 2;
+      const minRequired = fdgOn ? 2 : 1; // Normal week: pass Hunt OR War (both = Star); FDG week: 2/3
+      const passedCount = (huntPass ? 1 : 0) + (warPass ? 1 : 0) + (fdgOn && fdgPass ? 1 : 0);
+
+      const isDefaulter = passedCount < minRequired && !r.late_joiner;
       const isKickCandidate = (Number(r.defaulter_streak) || 0) >= 2 || (isDefaulter && (Number(r.defaulter_streak) || 0) >= 1);
-      return { huntPass, fdgPass, warPass, passedCount, isDefaulter, isKickCandidate };
+      return { huntPass, fdgPass, warPass, passedCount, maxChecks, isDefaulter, isKickCandidate, fdgOn };
     }
 
     function renderDashboard() {
+      const fdgOn = isFdgActive();
+      const colSpan = fdgOn ? 6 : 5;
       let huntPassCount = 0, fdgPassCount = 0, allRounderCount = 0, defaulterCount = 0, lateCount = 0;
       const allRounders = [];
       const kickQueue = [];
@@ -440,9 +489,13 @@
         if (ev.huntPass) huntPassCount++;
         if (ev.fdgPass) fdgPassCount++;
         if (r.late_joiner) lateCount++;
-        if (ev.passedCount === 3) {
+        if (ev.passedCount === ev.maxChecks) {
           allRounderCount++;
-          allRounders.push({ ...r, totalPowerScore: (Number(r.hunting_l2) || 0) * 50 + (Number(r.gf_points) || 0) });
+          allRounders.push({
+            ...r,
+            ev,
+            totalPowerScore: (Number(r.hunting_l2) || 0) * 50 + (fdgOn ? (Number(r.gf_points) || 0) : 0)
+          });
         }
         if (ev.isDefaulter || ev.isKickCandidate) {
           defaulterCount++;
@@ -451,13 +504,14 @@
       });
 
       document.getElementById("kpiRoster").textContent = records.length;
-      document.getElementById("kpiLate").textContent = `${lateCount} mid-week joiners`;
+      document.getElementById("kpiLate").textContent = `${lateCount} new joiners`;
       document.getElementById("kpiHuntPass").textContent = huntPassCount;
       document.getElementById("kpiFdgPass").textContent = fdgPassCount;
       document.getElementById("kpiAllRounder").textContent = allRounderCount;
       document.getElementById("kpiDefaulters").textContent = defaulterCount;
+      document.getElementById("kpiLeftCount").textContent = `${lastRemovedCount} left/kicked removed`;
 
-      // Top 5 All-Rounders (3/3)
+      // Top 5 All-Rounders
       const medals = ["🥇", "🥈", "🥉", "4", "5"];
       const top5 = allRounders.sort((a, b) => b.totalPowerScore - a.totalPowerScore).slice(0, 5);
       document.getElementById("topAllRounders").innerHTML = top5.map((r, i) => `
@@ -466,12 +520,14 @@
             <span class="w-6 text-center font-bold text-sm">${medals[i]}</span>
             <div>
               <div class="font-bold text-sm text-slate-100">${r.ign}</div>
-              <div class="text-[11px] text-slate-400">Hunt: ${r.hunting_l2} pts • FDG: ${Number(r.gf_points).toLocaleString()} pts • War: YES</div>
+              <div class="text-[11px] text-slate-400">
+                Hunt: ${r.hunting_l2} pts ${fdgOn ? `• FDG: ${Number(r.gf_points).toLocaleString()} pts` : ''} • War: YES
+              </div>
             </div>
           </div>
-          <span class="text-xs font-extrabold text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg">3/3 ★</span>
+          <span class="text-xs font-extrabold text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg">${r.ev.maxChecks}/${r.ev.maxChecks} ★</span>
         </div>
-      `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No 3/3 All-Rounders yet. Upload Hunting, FDG &amp; War reports.</p>`;
+      `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No All-Rounders yet. Upload Hunting &amp; War reports.</p>`;
 
       // Defaulter & Kick List Queue
       kickQueue.sort((a, b) => (Number(b.defaulter_streak) || 0) - (Number(a.defaulter_streak) || 0) || a.passedCount - b.passedCount);
@@ -479,8 +535,8 @@
         <div class="flex items-center justify-between bg-slate-950/80 border ${r.isKickCandidate ? 'border-rose-500/50' : 'border-amber-500/25'} px-3.5 py-2 rounded-xl text-xs">
           <div>
             <span class="font-bold text-slate-100">${r.ign}</span>
-            <span class="text-slate-500 ml-1">(${r.passedCount}/3)</span>
-            <div class="text-[10px] text-slate-400">Hunt: ${r.hunting_l2} • FDG: ${r.gf_points} • War: ${r.war_status}</div>
+            <span class="text-slate-500 ml-1">(${r.passedCount}/${r.maxChecks})</span>
+            <div class="text-[10px] text-slate-400">Hunt: ${r.hunting_l2} ${fdgOn ? `• FDG: ${r.gf_points}` : ''} • War: ${r.war_status}</div>
           </div>
           <span class="font-extrabold px-2.5 py-1 rounded-lg ${r.isKickCandidate ? 'bg-rose-600 text-white' : 'bg-amber-500/20 text-amber-300'}">
             ${r.isKickCandidate ? '👢 KICK LIST' : '⚠️ DEFAULTER'}
@@ -493,7 +549,7 @@
       let filtered = records.filter(r =>
         (r.ign || "").toLowerCase().includes(q) || (r.igg_id || "").toLowerCase().includes(q)
       );
-      if (activeFilter === "ALLROUNDER") filtered = filtered.filter(r => evaluatePlayer(r).passedCount === 3);
+      if (activeFilter === "ALLROUNDER") filtered = filtered.filter(r => { const e = evaluatePlayer(r); return e.passedCount === e.maxChecks; });
       if (activeFilter === "DEFAULTER") filtered = filtered.filter(r => evaluatePlayer(r).isDefaulter);
       if (activeFilter === "KICK") filtered = filtered.filter(r => evaluatePlayer(r).isKickCandidate);
       if (activeFilter === "LATE") filtered = filtered.filter(r => r.late_joiner);
@@ -507,14 +563,18 @@
           : `<span class="text-xs font-bold ${r.war_status === 'YES' ? 'text-emerald-400' : 'text-rose-400'}">${r.war_status || 'NO'}</span>`;
 
         const lateBtn = isAdmin
-          ? `<button onclick="toggleLate('${r.id}', ${!!r.late_joiner})" class="mt-1 text-[10px] px-2 py-0.5 rounded ${r.late_joiner ? 'bg-sky-500/20 text-sky-300' : 'bg-white/5 text-slate-500'}">${r.late_joiner ? '🆕 New/Rejoin (Exempt)' : 'Mark New/Rejoin'}</button>`
-          : (r.late_joiner ? `<span class="text-[10px] text-sky-400 block">🆕 New/Rejoin</span>` : "");
+          ? `<button onclick="toggleLate('${r.id}', ${!!r.late_joiner})" class="mt-1 text-[10px] px-2 py-0.5 rounded ${r.late_joiner ? 'bg-sky-500/20 text-sky-300' : 'bg-white/5 text-slate-500'}">${r.late_joiner ? '🆕 New Joiner (Exempt)' : 'Mark New Joiner'}</button>`
+          : (r.late_joiner ? `<span class="text-[10px] text-sky-400 block">🆕 New Joiner</span>` : "");
 
-        let statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300">✅ SAFE (${ev.passedCount}/3)</span>`;
-        if (ev.passedCount === 3) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">👑 ALL-ROUNDER</span>`;
+        let statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300">✅ SAFE (${ev.passedCount}/${ev.maxChecks})</span>`;
+        if (ev.passedCount === ev.maxChecks) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">👑 ALL-ROUNDER</span>`;
         else if (r.late_joiner) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300">🛡️ NEW JOINER</span>`;
         else if (ev.isKickCandidate) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-600 text-white">👢 KICK LIST</span>`;
         else if (ev.isDefaulter) statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">⚠️ DEFAULTER</span>`;
+
+        const fdgCell = fdgOn
+          ? `<td class="px-4 py-3 font-bold ${ev.fdgPass ? 'text-emerald-400' : 'text-rose-400'}">${(Number(r.gf_points) || 0).toLocaleString()} pts</td>`
+          : "";
 
         return `<tr class="hover:bg-white/[0.02]">
           <td class="px-4 py-3">
@@ -523,12 +583,12 @@
             ${lateBtn}
           </td>
           <td class="px-4 py-3 font-bold ${ev.huntPass ? 'text-emerald-400' : 'text-rose-400'}">${r.hunting_l2 || 0} pts</td>
-          <td class="px-4 py-3 font-bold ${ev.fdgPass ? 'text-emerald-400' : 'text-rose-400'}">${(Number(r.gf_points) || 0).toLocaleString()} pts</td>
+          ${fdgCell}
           <td class="px-4 py-3">${warBtn}</td>
-          <td class="px-4 py-3 font-extrabold text-slate-200">${ev.passedCount} / 3</td>
+          <td class="px-4 py-3 font-extrabold text-slate-200">${ev.passedCount} / ${ev.maxChecks}</td>
           <td class="px-4 py-3">${statusBadge}</td>
         </tr>`;
-      }).join("") || `<tr><td colspan="6" class="px-4 py-8 text-center text-xs text-slate-500">No records for ${weekSelect.value}.</td></tr>`;
+      }).join("") || `<tr><td colspan="${colSpan}" class="px-4 py-8 text-center text-xs text-slate-500">No records for ${weekSelect.value}. Upload your LordsBot Excel report above.</td></tr>`;
     }
 
     // Member Form Submit
@@ -581,7 +641,6 @@
       await loadRecords();
     };
 
-    // Helper to safely parse Excel Date objects or strings
     function parseExcelDate(val) {
       if (!val) return null;
       if (val instanceof Date && !isNaN(val)) return val;
@@ -591,7 +650,10 @@
       return isNaN(d) ? null : d;
     }
 
-    // 1. Fast Batch LordsBot Hunting Excel Upload
+    // 1. Report-Driven Roster Sync (LordsBot Hunting Excel)
+    // - Anyone in report = Active member
+    // - Anyone previously in server/prior week but missing from report = Left / Kicked (removed from active week)
+    // - Any unseen User ID / IGN compared to prior week = New Joiner (Exempt)
     document.getElementById("excelUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
       try {
@@ -602,14 +664,32 @@
         const totalRow = rows.find(r => Number(r["User ID"]) === 0 && String(r.Name).trim().toLowerCase() === "total");
         const cycleStart = totalRow ? parseExcelDate(totalRow["First Hunt Time"]) : null;
 
-        const existingById = new Map();
-        const existingByIgn = new Map();
+        // Fetch previous week's roster to detect New Joiners vs Returning Members
+        const weekIdx = weeks.indexOf(weekSelect.value);
+        const prevWeekId = weekIdx > 0 ? weeks[weekIdx - 1] : null;
+        let prevWeekRecords = [];
+        if (prevWeekId) {
+          const { data: prevData } = await sb.from("guild_records").select("*").eq("week_id", prevWeekId);
+          prevWeekRecords = prevData || [];
+        }
+
+        const hasBaseline = prevWeekRecords.length > 0 || records.length > 0;
+        const knownById = new Map();
+        const knownByIgn = new Map();
+        [...prevWeekRecords, ...records].forEach(r => {
+          if (r.igg_id) knownById.set(String(r.igg_id), r);
+          if (r.ign) knownByIgn.set(String(r.ign).trim().toLowerCase(), r);
+        });
+
+        const currentById = new Map();
+        const currentByIgn = new Map();
         records.forEach(r => {
-          if (r.igg_id) existingById.set(String(r.igg_id), r);
-          if (r.ign) existingByIgn.set(String(r.ign).trim().toLowerCase(), r);
+          if (r.igg_id) currentById.set(String(r.igg_id), r);
+          if (r.ign) currentByIgn.set(String(r.ign).trim().toLowerCase(), r);
         });
 
         const batchMap = new Map();
+        let newJoinerCount = 0;
 
         for (const row of rows) {
           const userId = String(row["User ID"] ?? "").trim();
@@ -629,13 +709,19 @@
           const firstHuntStr = fhDate ? fhDate.toISOString().replace("T", " ").slice(0, 19) : "00:00:00";
           const lastHuntStr = lhDate ? lhDate.toISOString().replace("T", " ").slice(0, 19) : "00:00:00";
 
+          const knownPlayer = (userId && knownById.get(userId)) || knownByIgn.get(ign.toLowerCase());
+          const curPlayer = (userId && currentById.get(userId)) || currentByIgn.get(ign.toLowerCase());
+
+          // Flag as New Joiner if unseen in prior roster OR first hunt was >48h after cycle start
           let late_joiner = false;
-          if (cycleStart && fhDate && (fhDate - cycleStart) > 48 * 3600 * 1000) {
+          if (hasBaseline && !knownPlayer) {
+            late_joiner = true;
+          } else if (cycleStart && fhDate && (fhDate - cycleStart) > 48 * 3600 * 1000) {
             late_joiner = true;
           }
+          if (late_joiner) newJoinerCount++;
 
-          const prev = (userId && existingById.get(userId)) || existingByIgn.get(ign.toLowerCase());
-          const prevStreak = prev ? (Number(prev.defaulter_streak) || 0) : 0;
+          const prevStreak = knownPlayer ? (Number(knownPlayer.defaulter_streak) || 0) : 0;
           const newStreak = (hunting_l2 < 50 && !late_joiner) ? prevStreak + 1 : 0;
 
           batchMap.set(ign.toLowerCase(), {
@@ -645,8 +731,8 @@
             igg_id: userId || null,
             ign,
             hunting_l2,
-            gf_points: prev ? (Number(prev.gf_points) || 0) : 0,
-            war_status: prev ? (prev.war_status || "NO") : "NO",
+            gf_points: curPlayer ? (Number(curPlayer.gf_points) || 0) : 0,
+            war_status: curPlayer ? (curPlayer.war_status || "NO") : "NO",
             first_hunt_time: firstHuntStr,
             last_hunt_time: lastHuntStr,
             late_joiner,
@@ -660,13 +746,29 @@
           return;
         }
 
+        // Remove anyone in current week who is NO LONGER in the Excel report (Left or Kicked)
+        const reportIgnSet = new Set(payload.map(p => p.ign.toLowerCase()));
+        const leftOrKickedIds = records
+          .filter(r => !reportIgnSet.has(String(r.ign).trim().toLowerCase()))
+          .map(r => r.id);
+
+        if (leftOrKickedIds.length > 0) {
+          await sb.from("guild_records").delete().in("id", leftOrKickedIds);
+        }
+        lastRemovedCount = leftOrKickedIds.length;
+
         const { error } = await sb.from("guild_records").upsert(payload, { onConflict: "week_id,ign" });
         if (error) {
           alert("Excel Import Error: " + error.message);
           return;
         }
 
-        alert(`✔ Imported all ${payload.length} players in 1 batch! (${payload.filter(p => p.hunting_l2 >= 50).length} passed ≥50 pts)`);
+        alert(
+          `✔ Server Roster Synced (${payload.length} active players)\n` +
+          `• Removed ${leftOrKickedIds.length} missing players (Left/Kicked)\n` +
+          `• Flagged ${newJoinerCount} New Joiners\n` +
+          `• Passed Hunting (≥50 pts): ${payload.filter(p => p.hunting_l2 >= 50).length}`
+        );
         await loadRecords();
       } catch (err) {
         alert("Failed to read Excel file: " + err.message);
@@ -675,7 +777,29 @@
       }
     };
 
-    // 2. AI OCR Scanner for FDG Recording / Screenshot (>= 4,000 pts detection)
+    // 2. War Notepad Upload (Only updates players present in the active roster)
+    document.getElementById("warTxtUpload").onchange = async (e) => {
+      if (!isAdmin || !e.target.files[0]) return;
+      const text = await e.target.files[0].text();
+      const activeByIgn = new Map(records.map(r => [String(r.ign).trim().toLowerCase(), r]));
+      let updated = 0;
+
+      for (const line of text.split(/\r?\n/)) {
+        const match = line.match(/^(.+?)\s*[-:=]\s*(YES|NO)$/i);
+        if (!match) continue;
+        const ignKey = match[1].trim().toLowerCase();
+        const war_status = match[2].toUpperCase();
+        const existing = activeByIgn.get(ignKey);
+        if (existing) {
+          const { error } = await sb.from("guild_records").update({ war_status }).eq("id", existing.id);
+          if (!error) updated++;
+        }
+      }
+      alert(`Updated War status for ${updated} active guild members.`);
+      await loadRecords();
+    };
+
+    // 3. Optional AI OCR Scanner for FDG Recording / Screenshot (Every 3 weeks)
     document.getElementById("fdgVideoUpload").onchange = async (e) => {
       if (!isAdmin || !e.target.files[0]) return;
       const file = e.target.files[0];
@@ -737,51 +861,30 @@
       await loadRecords();
     };
 
-    // 3. War Notepad Upload
-    document.getElementById("warTxtUpload").onchange = async (e) => {
-      if (!isAdmin || !e.target.files[0]) return;
-      const text = await e.target.files[0].text();
-      let count = 0;
-      for (const line of text.split(/\r?\n/)) {
-        const match = line.match(/^(.+?)\s*[-:=]\s*(YES|NO)$/i);
-        if (!match) continue;
-        const ign = match[1].trim();
-        const war_status = match[2].toUpperCase();
-        const { error } = await sb.from("guild_records").upsert(
-          { week_id: weekSelect.value, user_id: currentUser.id, email: currentUser.email, ign, war_status },
-          { onConflict: "week_id,ign" }
-        );
-        if (!error) count++;
-      }
-      alert(`Updated War status for ${count} players.`);
-      await loadRecords();
-    };
-
     // Export Compliance & Kick CSV
     document.getElementById("exportDay8Btn").onclick = () => {
       if (!records.length) return alert("No records to export.");
-      const header = ["Season", "User_ID", "IGN", "Hunt_Points", "FDG_Points", "War", "Passed_Count", "New_Or_Rejoin", "Status"];
+      const fdgOn = isFdgActive();
+      const header = fdgOn
+        ? ["Season", "User_ID", "IGN", "Hunt_Points", "FDG_Points", "War", "Score", "New_Joiner", "Status"]
+        : ["Season", "User_ID", "IGN", "Hunt_Points", "War", "Score", "New_Joiner", "Status"];
       const csvRows = [header.join(",")];
+
       records.forEach(r => {
         const ev = evaluatePlayer(r);
-        let status = `SAFE (${ev.passedCount}/3)`;
-        if (ev.passedCount === 3) status = "TOP ALL-ROUNDER (3/3)";
-        else if (r.late_joiner) status = "NEW JOINER / REJOIN (EXEMPT)";
+        let status = `SAFE (${ev.passedCount}/${ev.maxChecks})`;
+        if (ev.passedCount === ev.maxChecks) status = `TOP ALL-ROUNDER (${ev.maxChecks}/${ev.maxChecks})`;
+        else if (r.late_joiner) status = "NEW JOINER (EXEMPT)";
         else if (ev.isKickCandidate) status = "KICK LIST";
         else if (ev.isDefaulter) status = "DEFAULTER";
 
-        csvRows.push([
-          r.week_id,
-          r.igg_id || "",
-          `"${String(r.ign || "").replace(/"/g, '""')}"`,
-          Number(r.hunting_l2) || 0,
-          Number(r.gf_points) || 0,
-          r.war_status || "NO",
-          `${ev.passedCount}/3`,
-          r.late_joiner ? "YES" : "NO",
-          status
-        ].join(","));
+        const row = fdgOn
+          ? [r.week_id, r.igg_id || "", `"${String(r.ign || "").replace(/"/g, '""')}"`, Number(r.hunting_l2) || 0, Number(r.gf_points) || 0, r.war_status || "NO", `${ev.passedCount}/3`, r.late_joiner ? "YES" : "NO", status]
+          : [r.week_id, r.igg_id || "", `"${String(r.ign || "").replace(/"/g, '""')}"`, Number(r.hunting_l2) || 0, r.war_status || "NO", `${ev.passedCount}/2`, r.late_joiner ? "YES" : "NO", status];
+
+        csvRows.push(row.join(","));
       });
+
       const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
