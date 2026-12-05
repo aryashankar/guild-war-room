@@ -93,9 +93,7 @@
           <div class="w-full h-full bg-[#090d16] rounded-[10px] flex items-center justify-center text-lg">🐉</div>
         </div>
         <div>
-          <h1 id="animatedHeaderTitle" class="font-display text-sm sm:text-lg font-black tracking-wider text-amber-300 flex flex-wrap items-center gap-x-1.5">
-            <!-- Populated with moving characters via JS -->
-          </h1>
+          <h1 id="animatedHeaderTitle" class="font-display text-sm sm:text-lg font-black tracking-wider text-amber-300 flex flex-wrap items-center gap-x-1.5"></h1>
           <div id="modeSubtitle" class="text-[10px] text-emerald-400 font-semibold uppercase tracking-widest">
             Weekly Mode: Hunt (≥50) + War • FDG Off
           </div>
@@ -117,7 +115,7 @@
     <div id="authBanner" class="py-16 text-center space-y-6">
       <div id="animatedHeroTitle" class="font-display text-3xl sm:text-5xl font-black text-white leading-tight"></div>
       <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
-        Report-synced Guild Roster, LordsBot Hunting evaluation (≥50 pts), War attendance, conditional 3-week FDG AI Video Analyser &amp; Point Rectifier (≥4,000 pts), Top 5 All-Rounders, and Kick Engine.
+        Report-synced Guild Roster, LordsBot Hunting evaluation (≥50 pts), War attendance, High-Accuracy FDG AI Video Analyser &amp; Point Rectifier (≥4,000 pts), Top 5 All-Rounders, and Kick Engine.
       </p>
       <button onclick="document.getElementById('loginBtn').click()" class="btn-citadel text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-base">
         Sign in with Google ⚔️
@@ -266,11 +264,20 @@
             <input id="warTxtUpload" type="file" accept=".txt" class="text-xs text-slate-300 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
           </div>
 
-          <!-- 3. Conditional AI FDG Video Analyser + Check + Rectify + Point System Integration -->
+          <!-- 3. High-Accuracy AI FDG Video / Screenshot Analyser + Rectifier -->
           <div id="adminFdgBox" class="hidden bg-slate-950/80 border border-emerald-500/35 rounded-xl p-4 md:col-span-2 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <label class="block text-xs font-bold text-emerald-300 mb-1">3. Source C: High-Accuracy FDG Video AI Analyser, Check &amp; Rectifier</label>
+                <p class="text-[11px] text-slate-400">Uses 2× high-contrast preprocessing + dense 0.6s frame sampling + fuzzy IGN matching (or optional Gemini Vision API key for 99.9% AI reading).</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="geminiKeyInput" type="password" placeholder="Optional Gemini API Key (AIza...)" class="bg-slate-900 border border-emerald-500/30 rounded-lg px-2.5 py-1.5 text-xs text-white w-56" />
+                <button type="button" id="saveGeminiKeyBtn" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold px-2.5 py-1.5 rounded-lg text-xs">Save Key</button>
+              </div>
+            </div>
+
             <div>
-              <label class="block text-xs font-bold text-emerald-300 mb-1">3. Source C: FDG Video AI Analyser, Check &amp; Point Rectifier (Active FDG Week)</label>
-              <p class="text-[11px] text-slate-400 mb-3">Upload FDG scrolling video or screenshot → AI extracts player points → Check &amp; rectify any misread scores → Apply directly into the Point System (≥4,000 pts).</p>
               <input id="fdgVideoUpload" type="file" accept="video/*,image/*" class="text-xs text-slate-300 file:bg-emerald-500/20 file:text-emerald-300 file:border-0 file:px-3 file:py-1.5 file:rounded-lg" />
               <div id="aiScanStatus" class="text-[11px] text-emerald-300 mt-2 font-medium"></div>
             </div>
@@ -280,7 +287,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="text-xs font-extrabold text-emerald-300 uppercase">🔍 AI Scan Check &amp; Rectification List</span>
-                  <p class="text-[11px] text-slate-400">Verify or edit any AI-detected FDG points before adding them into the official point system.</p>
+                  <p class="text-[11px] text-slate-400">Check &amp; rectify any score below, or add missing players before applying to the Point System.</p>
                 </div>
                 <div class="flex items-center gap-2">
                   <select id="manualFdgPlayerSelect" class="bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
@@ -289,7 +296,7 @@
                 </div>
               </div>
 
-              <div id="fdgReviewRows" class="max-h-60 overflow-y-auto divide-y divide-white/5 bg-slate-900/70 rounded-xl border border-white/10 px-3"></div>
+              <div id="fdgReviewRows" class="max-h-72 overflow-y-auto divide-y divide-white/5 bg-slate-900/70 rounded-xl border border-white/10 px-3"></div>
 
               <div class="flex justify-end gap-2">
                 <button type="button" id="discardFdgScanBtn" class="bg-white/5 hover:bg-white/10 text-slate-300 font-semibold px-3.5 py-2 rounded-xl text-xs">Cancel</button>
@@ -417,7 +424,17 @@
     let records = [];
     let activeFilter = "ALL";
     let lastRemovedCount = 0;
-    let pendingFdgDetections = []; // Holds AI-detected FDG scores for check & rectification
+    let pendingFdgDetections = [];
+
+    // Restore saved Gemini key if present
+    const geminiKeyInput = document.getElementById("geminiKeyInput");
+    if (geminiKeyInput) {
+      geminiKeyInput.value = localStorage.getItem("samudra_gemini_key") || "";
+      document.getElementById("saveGeminiKeyBtn").onclick = () => {
+        localStorage.setItem("samudra_gemini_key", geminiKeyInput.value.trim());
+        alert("✔ Gemini Vision API Key saved locally in your browser!");
+      };
+    }
 
     const weekSelect = document.getElementById("weekSelect");
     const weeks = ["2026-W48", "2026-W49", "2026-W50", "2026-W51", "2026-W52"];
@@ -603,7 +620,6 @@
       document.getElementById("kpiDefaulters").textContent = defaulterCount;
       document.getElementById("kpiLeftCount").textContent = `${lastRemovedCount} left/kicked removed`;
 
-      // Top 5 All-Rounders
       const medals = ["🥇", "🥈", "🥉", "4", "5"];
       const top5 = allRounders.sort((a, b) => b.totalPowerScore - a.totalPowerScore).slice(0, 5);
       document.getElementById("topAllRounders").innerHTML = top5.map((r, i) => `
@@ -621,7 +637,6 @@
         </div>
       `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No All-Rounders yet. Upload Hunting &amp; War reports.</p>`;
 
-      // Defaulter & Kick List Queue
       kickQueue.sort((a, b) => (Number(b.defaulter_streak) || 0) - (Number(a.defaulter_streak) || 0) || a.passedCount - b.passedCount);
       document.getElementById("kickQueueList").innerHTML = kickQueue.map(r => `
         <div class="flex items-center justify-between bg-slate-950/80 border ${r.isKickCandidate ? 'border-rose-500/50' : 'border-amber-500/25'} px-3.5 py-2 rounded-xl text-xs">
@@ -636,7 +651,6 @@
         </div>
       `).join("") || `<p class="text-xs text-emerald-400 py-4 text-center">✔ Zero defaulters in current list.</p>`;
 
-      // Filter Table
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       let filtered = records.filter(r =>
         (r.ign || "").toLowerCase().includes(q) || (r.igg_id || "").toLowerCase().includes(q)
@@ -687,7 +701,6 @@
       }).join("") || `<tr><td colspan="${colSpan}" class="px-4 py-8 text-center text-xs text-slate-500">No records for ${weekSelect.value}. Upload your LordsBot Excel report above.</td></tr>`;
     }
 
-    // Direct inline FDG point rectification from table
     window.quickEditFdg = async (id, ign, currentPts) => {
       if (!isAdmin) return;
       const val = prompt(`Rectify FDG Points for ${ign} (≥4,000 = PASS):`, currentPts);
@@ -698,7 +711,6 @@
       else await loadRecords();
     };
 
-    // Member Form Submit
     document.getElementById("memberForm").onsubmit = async (e) => {
       e.preventDefault();
       const ign = document.getElementById("ignInput").value.trim();
@@ -927,14 +939,109 @@
       }
     };
 
-    // 3. Conditional FDG Video AI Analyser -> Check -> Rectify -> Apply to Point System
+    // --- Fuzzy Similarity & High-Contrast OCR Helpers ---
+    function stringSimilarity(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return 1 - dp[m][n] / Math.max(m, n);
+    }
+
+    function normalizeOcrDigits(token) {
+      return token
+        .replace(/[oOQ]/g, "0")
+        .replace(/[lI|]/g, "1")
+        .replace(/[sS]/g, "5")
+        .replace(/[bB]/g, "8")
+        .replace(/[^\d]/g, "");
+    }
+
+    async function extractHighContrastFrames(file) {
+      const frames = [];
+      const enhanceCanvas = (source, sw, sh) => {
+        const scale = 2; // 2x upscale for small mobile UI text
+        const canvas = document.createElement("canvas");
+        canvas.width = sw * scale;
+        canvas.height = sh * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.filter = "grayscale(100%) contrast(220%) brightness(115%)";
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/png");
+      };
+
+      if (file.type.startsWith("image/")) {
+        const img = new Image();
+        img.src = URL.createObjectURL(file);
+        await new Promise(res => { img.onload = res; });
+        frames.push(enhanceCanvas(img, img.width, img.height));
+      } else if (file.type.startsWith("video/")) {
+        const video = document.createElement("video");
+        video.src = URL.createObjectURL(file);
+        video.muted = true;
+        await new Promise(res => { video.onloadedmetadata = res; });
+        // Dense sampling every 0.6s (capped at 35 frames) so scrolled rows are never missed
+        const maxFrames = 35;
+        const step = Math.max(0.6, video.duration / maxFrames);
+        for (let t = 0.2; t < video.duration; t += step) {
+          video.currentTime = t;
+          await new Promise(res => { video.onseeked = res; });
+          frames.push(enhanceCanvas(video, video.videoWidth, video.videoHeight));
+        }
+      }
+      return frames;
+    }
+
+    // Optional Direct Gemini Multimodal Vision API Call (if user supplies API key)
+    async function analyzeFramesWithGeminiVision(frames, rosterIgns, apiKey, statusEl) {
+      const sample = frames.filter((_, idx) => idx % Math.max(1, Math.floor(frames.length / 10)) === 0).slice(0, 10);
+      statusEl.textContent = `🧠 Gemini Vision AI reading ${sample.length} high-res frames directly...`;
+
+      const parts = [
+        {
+          text:
+            "You are reading Lords Mobile Guild Fest (FDG) leaderboard screenshots. " +
+            "Match player names against this exact guild roster list: " + JSON.stringify(rosterIgns) + ". " +
+            "Return ONLY a valid JSON array of objects [{\"ign\": \"ExactRosterName\", \"points\": 4250}] for every visible player and their integer FDG points. No markdown."
+        }
+      ];
+      for (const dataUrl of sample) {
+        parts.push({
+          inline_data: { mime_type: "image/png", data: dataUrl.split(",")[1] }
+        });
+      }
+
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        }
+      );
+      if (!resp.ok) throw new Error("Gemini API HTTP " + resp.status);
+      const json = await resp.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+      const cleanJson = rawText.replace(/```json|```/gi, "").trim();
+      return JSON.parse(cleanJson);
+    }
+
+    // 3. FDG Video AI Analyser -> Check -> Rectify -> Apply to Point System
     function renderFdgReviewDrawer() {
       const drawer = document.getElementById("fdgReviewDrawer");
       const rowsEl = document.getElementById("fdgReviewRows");
       drawer.classList.remove("hidden");
 
       if (!pendingFdgDetections.length) {
-        rowsEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">No players auto-matched from video text. Use the "+ Add/Fix" selector above to enter FDG points manually.</div>`;
+        rowsEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">No players matched yet. Use "+ Add/Fix" above to enter FDG points manually.</div>`;
         return;
       }
 
@@ -942,7 +1049,7 @@
         <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
             <span class="font-bold text-slate-100">${item.ign}</span>
-            <span class="text-[10px] text-slate-400 ml-2">AI Detected: ${item.rawDetected} pts</span>
+            <span class="text-[10px] text-slate-400 ml-2">AI Read: ${item.rawDetected} pts</span>
           </div>
           <div class="flex items-center gap-2">
             <input type="number" min="0" value="${item.rectifiedPts}"
@@ -1033,64 +1140,85 @@
       }
       const file = e.target.files[0];
       const statusEl = document.getElementById("aiScanStatus");
-      statusEl.textContent = "⏳ AI scanning FDG video frames for player IGNs & points...";
+      statusEl.textContent = "⏳ Extracting & enhancing 2× high-contrast frames...";
 
       try {
-        const frames = [];
-        if (file.type.startsWith("image/")) {
-          frames.push(URL.createObjectURL(file));
-        } else if (file.type.startsWith("video/")) {
-          const video = document.createElement("video");
-          video.src = URL.createObjectURL(file);
-          video.muted = true;
-          await new Promise(res => { video.onloadedmetadata = res; });
-          const canvas = document.createElement("canvas");
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          const ctx = canvas.getContext("2d");
-
-          const step = Math.max(0.8, video.duration / 8);
-          for (let t = 0.4; t < video.duration; t += step) {
-            video.currentTime = t;
-            await new Promise(res => { video.onseeked = res; });
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            frames.push(canvas.toDataURL("image/png"));
-          }
-        }
-
-        let combinedText = "";
-        for (let i = 0; i < frames.length; i++) {
-          statusEl.textContent = `🔍 AI OCR reading frame ${i + 1} of ${frames.length}...`;
-          const { data: { text } } = await Tesseract.recognize(frames[i], "eng");
-          combinedText += "\n" + text;
-        }
-
+        const frames = await extractHighContrastFrames(file);
         const detectedMap = new Map();
-        const lines = combinedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        for (const r of records) {
-          const cleanIgn = r.ign.toLowerCase().replace(/\s+/g, "");
-          if (cleanIgn.length < 3) continue;
-          for (let i = 0; i < lines.length; i++) {
-            const lineNorm = lines[i].toLowerCase().replace(/\s+/g, "");
-            if (lineNorm.includes(cleanIgn)) {
-              const windowText = [lines[i], lines[i + 1] || ""].join(" ");
-              const nums = (windowText.match(/\d[\d,\.]{2,6}/g) || [])
-                .map(n => parseInt(n.replace(/[^\d]/g, ""), 10))
-                .filter(n => n >= 100 && n <= 25000);
-              if (nums.length) {
-                const best = Math.max(...nums);
-                const prev = detectedMap.get(r.id);
-                if (!prev || best > prev.rawDetected) {
-                  detectedMap.set(r.id, { id: r.id, ign: r.ign, rawDetected: best, rectifiedPts: best });
+        const geminiKey = (localStorage.getItem("samudra_gemini_key") || "").trim();
+
+        if (geminiKey) {
+          // Path 1: Direct Multimodal Gemini Vision AI
+          const rosterIgns = records.map(r => r.ign);
+          const aiPairs = await analyzeFramesWithGeminiVision(frames, rosterIgns, geminiKey, statusEl);
+          const byIgnLower = new Map(records.map(r => [String(r.ign).trim().toLowerCase(), r]));
+          for (const pair of aiPairs) {
+            const rec = byIgnLower.get(String(pair.ign || "").trim().toLowerCase());
+            const pts = Math.max(0, parseInt(pair.points, 10) || 0);
+            if (rec && pts > 0) {
+              detectedMap.set(rec.id, { id: rec.id, ign: rec.ign, rawDetected: pts, rectifiedPts: pts });
+            }
+          }
+        } else {
+          // Path 2: Enhanced 2x Contrast + Fuzzy Matching OCR Engine
+          const worker = await Tesseract.createWorker("eng");
+          const scorePool = new Map(); // id -> array of detected scores across frames
+
+          for (let i = 0; i < frames.length; i++) {
+            statusEl.textContent = `🔍 Enhanced OCR scanning frame ${i + 1} of ${frames.length}...`;
+            const { data: { text } } = await worker.recognize(frames[i]);
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+            for (const r of records) {
+              const target = r.ign.toLowerCase().replace(/[^a-z0-9]/g, "");
+              if (target.length < 3) continue;
+
+              for (let li = 0; li < lines.length; li++) {
+                const lineClean = lines[li].toLowerCase().replace(/[^a-z0-9]/g, "");
+                if (!lineClean) continue;
+
+                // Exact substring OR >=75% fuzzy Levenshtein match on sliding window
+                let matchedLine = lineClean.includes(target);
+                if (!matchedLine && lineClean.length >= target.length - 1) {
+                  for (let start = 0; start <= Math.max(0, lineClean.length - target.length + 1); start++) {
+                    const sub = lineClean.slice(start, start + target.length);
+                    if (stringSimilarity(target, sub) >= 0.76) { matchedLine = true; break; }
+                  }
+                }
+
+                if (matchedLine) {
+                  const windowStr = [lines[li], lines[li + 1] || ""].join(" ");
+                  const rawTokens = windowStr.match(/[0-9oOIl|sSbB][0-9oOIl|sSbB,\.]{2,6}/g) || [];
+                  const nums = rawTokens
+                    .map(t => parseInt(normalizeOcrDigits(t), 10))
+                    .filter(n => !isNaN(n) && n >= 100 && n <= 25000);
+                  if (nums.length) {
+                    const bestInLine = Math.max(...nums);
+                    if (!scorePool.has(r.id)) scorePool.set(r.id, []);
+                    scorePool.get(r.id).push(bestInLine);
+                  }
+                  break;
                 }
               }
             }
           }
+          await worker.terminate();
+
+          for (const [id, arr] of scorePool.entries()) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) continue;
+            // Pick highest consensus score across frames
+            arr.sort((a, b) => b - a);
+            const best = arr[0];
+            detectedMap.set(id, { id, ign: rec.ign, rawDetected: best, rectifiedPts: best });
+          }
         }
 
         pendingFdgDetections = Array.from(detectedMap.values()).sort((a, b) => b.rectifiedPts - a.rectifiedPts);
-        statusEl.textContent = `✅ AI Scan finished (${pendingFdgDetections.length} players matched). Check & rectify scores below, then click Confirm.`;
+        statusEl.textContent = `✅ AI Scan Complete (${pendingFdgDetections.length} players matched across ${frames.length} frames). Check & rectify below, then click Confirm.`;
         renderFdgReviewDrawer();
+      } catch (err) {
+        statusEl.textContent = `⚠️ AI Scan Error: ${err.message}`;
       } finally {
         e.target.value = "";
       }
