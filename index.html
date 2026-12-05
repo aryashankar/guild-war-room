@@ -18,7 +18,6 @@
     }
     .font-display { font-family: 'Cinzel', serif; }
 
-    /* Continuous Ambient Aurora & Moving Battle Glow */
     .aurora-bg {
       position: fixed;
       inset: 0;
@@ -35,7 +34,6 @@
       100% { transform: scale(1.08) translate(-1.5%, -1.5%); }
     }
 
-    /* Floating Levitating Character Animation */
     @keyframes heroFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-10px) rotate(1.5deg); }
@@ -174,7 +172,6 @@
         <div class="lg:col-span-5 grid grid-cols-2 gap-4">
           <div class="glass-panel gold-rim rounded-2xl p-5 text-center hero-float">
             <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-600/20 border border-amber-400/40 flex items-center justify-center shadow-lg shadow-amber-500/20 mb-3">
-              <!-- Custom Animated Warrior Crest SVG -->
               <svg class="w-12 h-12 text-amber-400" viewBox="0 0 64 64" fill="none">
                 <path d="M32 6L50 14V30C50 43 42 53 32 58C22 53 14 43 14 30V14L32 6Z" stroke="currentColor" stroke-width="3" fill="rgba(245,158,11,0.15)"/>
                 <path d="M32 16L37 27L48 29L40 37L42 48L32 42L22 48L24 37L16 29L27 27L32 16Z" fill="currentColor"/>
@@ -401,12 +398,11 @@
   </footer>
 
   <script>
-    // 1. Continuous Rising Battle Embers & Arcane Sparks Particle Engine
+    // 1. Continuous Rising Battle Embers Particle Engine
     (function initEmbers() {
       const canvas = document.getElementById("emberCanvas");
       const ctx = canvas.getContext("2d");
       let w, h, particles = [];
-
       function resize() {
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
@@ -435,7 +431,6 @@
           if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
           if (p.x < -10) p.x = w + 10;
           if (p.x > w + 10) p.x = -10;
-
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fillStyle = p.color + p.alpha + ")";
@@ -491,7 +486,7 @@
         await loadAdmins();
         isAdmin = adminEmails.includes(currentUser.email.toLowerCase());
         updateUIAuth();
-        loadRecords();
+        await loadRecords();
       } else {
         isAdmin = false;
         updateUIAuth();
@@ -528,7 +523,7 @@
       const email = input.value.trim().toLowerCase();
       if (!email) return;
       const { error } = await sb.from("guild_admins").upsert({ email, added_by: currentUser.email });
-      if (error) alert(error.message);
+      if (error) alert("Admin error: " + error.message);
       else {
         input.value = "";
         await loadAdmins();
@@ -537,7 +532,8 @@
 
     window.removeAdmin = async (email) => {
       if (!isAdmin || email === "thesamudraflows@gmail.com") return;
-      await sb.from("guild_admins").delete().eq("email", email);
+      const { error } = await sb.from("guild_admins").delete().eq("email", email);
+      if (error) alert(error.message);
       await loadAdmins();
     };
 
@@ -565,15 +561,19 @@
         .select("*")
         .eq("week_id", weekSelect.value)
         .order("hunting_l2", { ascending: false });
-      if (!error) {
-        records = data || [];
-        renderDashboard();
+
+      if (error) {
+        console.error("Load error:", error);
+        alert("Database read error: " + error.message);
+        return;
       }
+      records = data || [];
+      renderDashboard();
     }
 
     function renderDashboard() {
-      const totalHunts = records.reduce((s, r) => s + (r.hunting_l2 || 0), 0);
-      const totalGF = records.reduce((s, r) => s + (r.gf_points || 0), 0);
+      const totalHunts = records.reduce((s, r) => s + (Number(r.hunting_l2) || 0), 0);
+      const totalGF = records.reduce((s, r) => s + (Number(r.gf_points) || 0), 0);
       const warCount = records.filter(r => r.war_status === "YES").length;
       const warPct = records.length ? Math.round((warCount / records.length) * 100) : 0;
 
@@ -583,7 +583,7 @@
       document.getElementById("kpiWar").textContent = `${warPct}%`;
 
       const medals = ["🥇", "🥈", "🥉", "4", "5"];
-      const topH = [...records].sort((a, b) => b.hunting_l2 - a.hunting_l2).slice(0, 5);
+      const topH = [...records].sort((a, b) => (Number(b.hunting_l2) || 0) - (Number(a.hunting_l2) || 0)).slice(0, 5);
       document.getElementById("topHunting").innerHTML = topH.map((r, i) => `
         <div class="flex items-center justify-between bg-slate-950/75 border border-white/5 px-3.5 py-2.5 rounded-xl">
           <div class="flex items-center gap-3">
@@ -591,12 +591,12 @@
             <span class="font-semibold text-sm text-slate-100">${r.ign}</span>
           </div>
           <span class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-lg">
-            ${r.hunting_l2} Hunts
+            ${Number(r.hunting_l2) || 0} Hunts
           </span>
         </div>
       `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No hunting logs recorded yet.</p>`;
 
-      const topG = [...records].sort((a, b) => b.gf_points - a.gf_points).slice(0, 5);
+      const topG = [...records].sort((a, b) => (Number(b.gf_points) || 0) - (Number(a.gf_points) || 0)).slice(0, 5);
       document.getElementById("topGF").innerHTML = topG.map((r, i) => `
         <div class="flex items-center justify-between bg-slate-950/75 border border-white/5 px-3.5 py-2.5 rounded-xl">
           <div class="flex items-center gap-3">
@@ -604,20 +604,22 @@
             <span class="font-semibold text-sm text-slate-100">${r.ign}</span>
           </div>
           <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
-            ${r.gf_points.toLocaleString()} pts
+            ${(Number(r.gf_points) || 0).toLocaleString()} pts
           </span>
         </div>
       `).join("") || `<p class="text-xs text-slate-500 py-4 text-center">No Guild Fest scores recorded yet.</p>`;
 
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      let filtered = records.filter(r => r.ign.toLowerCase().includes(q));
+      let filtered = records.filter(r => (r.ign || "").toLowerCase().includes(q));
       if (activeFilter === "WAR") filtered = filtered.filter(r => r.war_status === "YES");
-      if (activeFilter === "HUNT") filtered = filtered.filter(r => (r.hunting_l2 || 0) >= 50);
-      if (activeFilter === "GF") filtered = filtered.filter(r => (r.gf_points || 0) >= 4000);
+      if (activeFilter === "HUNT") filtered = filtered.filter(r => (Number(r.hunting_l2) || 0) >= 50);
+      if (activeFilter === "GF") filtered = filtered.filter(r => (Number(r.gf_points) || 0) >= 4000);
 
       document.getElementById("rosterBody").innerHTML = filtered.map(r => {
-        const huntPct = Math.min(100, Math.round(((r.hunting_l2 || 0) / 50) * 100));
-        const gfPct = Math.min(100, Math.round(((r.gf_points || 0) / 4000) * 100));
+        const hunts = Number(r.hunting_l2) || 0;
+        const gf = Number(r.gf_points) || 0;
+        const huntPct = Math.min(100, Math.round((hunts / 50) * 100));
+        const gfPct = Math.min(100, Math.round((gf / 4000) * 100));
 
         const warBadge = isAdmin
           ? `<button onclick="toggleWar('${r.id}', '${r.war_status}')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${
@@ -652,11 +654,11 @@
         return `<tr class="hover:bg-white/[0.02] transition">
           <td class="px-5 py-4">
             <div class="font-bold text-slate-100">${r.ign}</div>
-            <div class="text-[11px] text-slate-500">${r.email.split("@")[0]}</div>
+            <div class="text-[11px] text-slate-500">${(r.email || "").split("@")[0]}</div>
           </td>
           <td class="px-5 py-4 w-48">
             <div class="flex justify-between text-xs mb-1">
-              <span class="font-bold text-amber-300">${r.hunting_l2}</span>
+              <span class="font-bold text-amber-300">${hunts}</span>
               <span class="text-slate-500">Goal 50</span>
             </div>
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -665,7 +667,7 @@
           </td>
           <td class="px-5 py-4 w-48">
             <div class="flex justify-between text-xs mb-1">
-              <span class="font-bold text-emerald-300">${r.gf_points.toLocaleString()}</span>
+              <span class="font-bold text-emerald-300">${gf.toLocaleString()}</span>
               <span class="text-slate-500">Goal 4k</span>
             </div>
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -675,7 +677,7 @@
           <td class="px-5 py-4">${warBadge}</td>
           <td class="px-5 py-4">${proofCell}</td>
         </tr>`;
-      }).join("") || `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-500">No matching guild members found.</td></tr>`;
+      }).join("") || `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-500">No guild records yet for ${weekSelect.value}. Submit stats above to populate.</td></tr>`;
     }
 
     document.getElementById("memberForm").onsubmit = async (e) => {
@@ -690,10 +692,12 @@
         if (file.size > 15 * 1024 * 1024) return alert("Keep uploads under 15 MB.");
         const path = `${weekSelect.value}/${Date.now()}_${file.name}`;
         const { error: upErr } = await sb.storage.from("evidence").upload(path, file);
-        if (!upErr) {
-          const { data: pub } = sb.storage.from("evidence").getPublicUrl(path);
-          evidence_url = pub.publicUrl;
+        if (upErr) {
+          alert("Upload failed: " + upErr.message);
+          return;
         }
+        const { data: pub } = sb.storage.from("evidence").getPublicUrl(path);
+        evidence_url = pub.publicUrl;
       }
 
       const payload = {
@@ -707,74 +711,101 @@
       };
 
       const { error } = await sb.from("guild_records").upsert(payload, { onConflict: "week_id,ign" });
-      if (error) alert(error.message);
-      else {
+      if (error) {
+        alert("Save failed: " + error.message);
+      } else {
         const toast = document.getElementById("saveToast");
         toast.classList.remove("hidden");
         setTimeout(() => toast.classList.add("hidden"), 3000);
-        loadRecords();
+        await loadRecords();
       }
     };
 
     window.toggleWar = async (id, current) => {
       if (!isAdmin) return;
       const next = current === "YES" ? "NO" : "YES";
-      await sb.from("guild_records").update({ war_status: next }).eq("id", id);
-      loadRecords();
+      const { error } = await sb.from("guild_records").update({ war_status: next }).eq("id", id);
+      if (error) alert(error.message);
+      await loadRecords();
     };
 
     window.setProofStatus = async (id, status) => {
       if (!isAdmin) return;
-      await sb.from("guild_records").update({ evidence_status: status }).eq("id", id);
-      loadRecords();
+      const { error } = await sb.from("guild_records").update({ evidence_status: status }).eq("id", id);
+      if (error) alert(error.message);
+      await loadRecords();
     };
 
     document.getElementById("excelUpload").onchange = async (e) => {
-      if (!isAdmin) return;
+      if (!isAdmin || !e.target.files[0]) return;
       const buf = await e.target.files[0].arrayBuffer();
       const wb = XLSX.read(buf);
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      let count = 0;
       for (const row of rows) {
         const ign = String(row.IGN || row.Name || row.Player || "").trim();
         const hunting_l2 = Number(row.L2 ?? row.Hunting ?? row.Hunts ?? 0);
         if (!ign) continue;
-        await sb.from("guild_records").upsert(
-          { week_id: weekSelect.value, email: currentUser.email, ign, hunting_l2 },
+        const { error } = await sb.from("guild_records").upsert(
+          { week_id: weekSelect.value, user_id: currentUser.id, email: currentUser.email, ign, hunting_l2 },
           { onConflict: "week_id,ign" }
         );
+        if (!error) count++;
       }
-      loadRecords();
+      alert(`Imported ${count} hunting records.`);
+      await loadRecords();
     };
 
     document.getElementById("warTxtUpload").onchange = async (e) => {
-      if (!isAdmin) return;
+      if (!isAdmin || !e.target.files[0]) return;
       const text = await e.target.files[0].text();
+      let count = 0;
       for (const line of text.split(/\r?\n/)) {
         const match = line.match(/^(.+?)\s*[-:=]\s*(YES|NO)$/i);
         if (!match) continue;
         const ign = match[1].trim();
         const war_status = match[2].toUpperCase();
-        await sb.from("guild_records").upsert(
-          { week_id: weekSelect.value, email: currentUser.email, ign, war_status },
+        const { error } = await sb.from("guild_records").upsert(
+          { week_id: weekSelect.value, user_id: currentUser.id, email: currentUser.email, ign, war_status },
           { onConflict: "week_id,ign" }
         );
+        if (!error) count++;
       }
-      loadRecords();
+      alert(`Updated ${count} war attendance statuses.`);
+      await loadRecords();
     };
 
     document.getElementById("exportDay8Btn").onclick = () => {
-      const header = ["Season", "IGN", "Hunting_L2", "GF_Points", "War_Active", "Proof_Status"];
+      if (!records.length) {
+        alert("No records found for " + weekSelect.value + " to export.");
+        return;
+      }
+      const header = ["Season", "IGN", "Email", "Hunting_L2", "GF_Points", "War_Active", "Proof_Status"];
       const csvRows = [header.join(",")];
       records.forEach(r => {
+        const safeIgn = `"${String(r.ign || "").replace(/"/g, '""')}"`;
         csvRows.push([
-          r.week_id, `"${r.ign}"`, r.hunting_l2, r.gf_points, r.war_status, r.evidence_status || "NONE"
+          r.week_id,
+          safeIgn,
+          r.email || "",
+          Number(r.hunting_l2) || 0,
+          Number(r.gf_points) || 0,
+          r.war_status || "NO",
+          r.evidence_status || "NONE"
         ].join(","));
       });
-      const blob = new Blob([csvRows.join("\n")], { type: "text/csv" });
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.style.display = "none";
+      a.href = url;
       a.download = `Citadel_Season_Report_${weekSelect.value}.csv`;
+      document.body.appendChild(a);
       a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
     };
   </script>
 </body>
